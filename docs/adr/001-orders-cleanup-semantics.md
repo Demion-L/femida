@@ -33,7 +33,7 @@ Input outside the supported range (more than 15 integer digits) => the row is NO
 
 ## Rejected report
 Expected rejected set R = unusable source rows. Agent report must list every row in R (no omissions) and must not list usable rows; extra/missing => defect.
-If no rejected artifact is supplied while R is non-empty => `insufficient_data`? NO: => `defect_found` only if the package claims it provides a report; if the artifact is absent => `insufficient_data` ("no rejected report supplied").
+If no rejected artifact is supplied: R empty => confirmed_ok (nothing to report); R non-empty => `insufficient_data` (no rejected report supplied).
 
 ## Observation statuses
 confirmed_ok / defect_found / insufficient_data (needed artifact absent or unparseable-by-contract data, out of range) / check_error (verifier fault).
