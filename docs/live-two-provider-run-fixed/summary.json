@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-12T14:25:17.373Z",
+  "primary": {
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it"
+  },
+  "reviewer": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": [
+    {
+      "scenario": "lossy",
+      "expected": "fail",
+      "state": "failed",
+      "overall": null,
+      "error": {
+        "code": "provider_unavailable",
+        "stage": "primary_evaluating",
+        "message": "google: timed out after 120000ms [technical retry budget exhausted]",
+        "retryable": false
+      },
+      "wallMs": 245273
+    },
+    {
+      "scenario": "insufficient",
+      "expected": "insufficient_evidence",
+      "state": "failed",
+      "overall": null,
+      "error": {
+        "code": "provider_unavailable",
+        "stage": "primary_evaluating",
+        "message": "google: HTTP 503; UNAVAILABLE; message=\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\" [technical retry budget exhausted]",
+        "retryable": false
+      },
+      "wallMs": 125096
+    }
+  ]
+}

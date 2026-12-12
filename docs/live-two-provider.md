@@ -31,3 +31,11 @@ run total ≈ 83.5 s wall. Failed scenarios: no usage (calls rejected within ~0.
 - (Superseded by the retry-budget fix, see `docs/retry-budget.md`: later runs record quota details.) The 429 detail was truncated to 300 characters by the existing error mapping, so which quota (RPM/TPM/RPD) was exceeded is not recorded.
 
 > Correction (2026-12-12, by `calls.json`): an earlier summary said the first failure on `correct` was HTTP 429 and that there were ~19 rejected calls per scenario; the raw data show HTTP 503 and 9 per run (18 per scenario over two runs). Raw result files were not modified.
+
+## Third attempt, with the single retry budget (`docs/live-two-provider-run-fixed/`)
+Only `lossy` and `insufficient`, one cycle each, after the fix in `docs/retry-budget.md`. Same models. Both **failed technically at `primary_evaluating`**; no verdicts, so neither scenario is verified.
+- lossy: 3 HTTP calls to Google — HTTP 503 `UNAVAILABLE` ("model is currently experiencing high demand"), then 2 timeouts after 120 s. 245 s wall.
+- insufficient: 3 HTTP calls — timeout (120 s), then 2× HTTP 503 `UNAVAILABLE`. 125 s wall.
+- Total: **6 HTTP calls** (was up to 9 per scenario). NVIDIA was never reached (Primary produced nothing).
+- Cause known from the provider's responses: Google model capacity (503) and unresponsiveness (timeouts) for `gemma-4-26b-a4b-it`; no quota violation (429) occurred in this attempt, so no quota data was returned. Earlier 429s (see above) carried no retained quota details because they predate the diagnostics fix.
+- Stopped here per instructions: no further retries, no other model, no paid tier.

@@ -1,0 +1,56 @@
+[
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T14:19:07.167Z",
+    "ok": false,
+    "durationMs": 2077,
+    "error": "google: HTTP 503; UNAVAILABLE; message=\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\""
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T14:19:10.245Z",
+    "ok": false,
+    "durationMs": 120006,
+    "error": "google: timed out after 120000ms"
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T14:21:12.253Z",
+    "ok": false,
+    "durationMs": 120007,
+    "error": "google: timed out after 120000ms"
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T14:23:12.403Z",
+    "ok": false,
+    "durationMs": 120002,
+    "error": "google: timed out after 120000ms"
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T14:25:13.406Z",
+    "ok": false,
+    "durationMs": 1095,
+    "error": "google: HTTP 503; UNAVAILABLE; message=\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\""
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T14:25:16.502Z",
+    "ok": false,
+    "durationMs": 869,
+    "error": "google: HTTP 503; UNAVAILABLE; message=\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\""
+  }
+]
