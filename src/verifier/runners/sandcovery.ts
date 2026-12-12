@@ -1,6 +1,7 @@
 import { FemidaError } from "../../contracts/index.js";
 import type { LogicBundle } from "../bundle.js";
 import { parseObservations } from "./parse.js";
+import { createSandcoveryHttpProvider } from "./sandcovery-http.js";
 import type { Runner, RunnerInput, RunnerOutput } from "./types.js";
 
 /** Adapter to an isolated execution service. The real Sandcovery SDK is not available in this build. */
@@ -15,6 +16,8 @@ export interface SandboxRunResult {
   stdout: string;
   stderr?: string;
   exitCode?: number;
+  /** Provider-specific facts about where/how it ran (sandbox id, region, container flags, egress). Merged into verifier conditions. */
+  conditions?: Record<string, unknown>;
 }
 export interface SandboxProvider {
   readonly name?: string;
@@ -24,25 +27,26 @@ export interface SandboxProvider {
 }
 
 /**
- * Environment variables recognised (used ONLY to decide availability; no network call is made):
- *   FEMIDA_SANDCOVERY_API_KEY   credential for the Sandcovery service
- *   FEMIDA_SANDCOVERY_ENDPOINT  service endpoint URL
- * With none set, available() reports "not configured". With both set, this build still reports unavailable because
- * the Sandcovery SDK adapter is not implemented here; inject a real SandboxProvider via createVerifier({sandboxProvider}).
+ * Env-based provider. SANDCOVERY_API_KEY (required), optional SANDCOVERY_SLUG (default ec2/2x4), SANDCOVERY_IMAGE
+ * (default node:24-alpine), SANDCOVERY_BASE_URL. Without a key it reports unavailable and makes no network call.
+ * A fresh provider (one sandbox) must be created per verifier run; createVerifier does this.
  */
 export function createEnvSandboxProvider(env: NodeJS.ProcessEnv = process.env): SandboxProvider {
-  const key = env.FEMIDA_SANDCOVERY_API_KEY?.trim();
-  const endpoint = env.FEMIDA_SANDCOVERY_ENDPOINT?.trim();
-  return {
-    name: "sandcovery-env",
-    async available() {
-      if (!key && !endpoint) return { ok: false, reason: "Sandcovery is not configured (FEMIDA_SANDCOVERY_API_KEY / FEMIDA_SANDCOVERY_ENDPOINT are not set)" };
-      if (!key || !endpoint) return { ok: false, reason: "Sandcovery is partially configured: both FEMIDA_SANDCOVERY_API_KEY and FEMIDA_SANDCOVERY_ENDPOINT are required" };
-      return { ok: false, reason: "Sandcovery credentials are set, but no Sandcovery SDK adapter is available in this build" };
-    },
-    async run() { throw new FemidaError("environment_unavailable", "Sandcovery SDK adapter is not implemented in this build"); },
-    async cleanup() { return { succeeded: true, detail: "nothing to clean up (no sandbox was created)" }; },
-  };
+  const key = env.SANDCOVERY_API_KEY?.trim();
+  if (!key) {
+    return {
+      name: "sandcovery-rest",
+      async available() { return { ok: false, reason: "Sandcovery is not configured (SANDCOVERY_API_KEY is not set)" }; },
+      async run() { throw new FemidaError("environment_unavailable", "Sandcovery is not configured (SANDCOVERY_API_KEY is not set)"); },
+      async cleanup() { return { succeeded: true, detail: "nothing to clean up (no sandbox was created)" }; },
+    };
+  }
+  return createSandcoveryHttpProvider({
+    apiKey: key,
+    ...(env.SANDCOVERY_BASE_URL?.trim() ? { baseUrl: env.SANDCOVERY_BASE_URL.trim() } : {}),
+    ...(env.SANDCOVERY_SLUG?.trim() ? { slug: env.SANDCOVERY_SLUG.trim() } : {}),
+    ...(env.SANDCOVERY_IMAGE?.trim() ? { image: env.SANDCOVERY_IMAGE.trim() } : {}),
+  });
 }
 
 /** Never falls back to the local runner. */
@@ -61,8 +65,10 @@ export function createSandcoveryRunner(provider: SandboxProvider | undefined): R
 
       let runError: unknown;
       let observations: RunnerOutput["observations"] | undefined;
+      let extra: Record<string, unknown> = {};
       try {
         const res = await provider.run(bundle, { stdin: JSON.stringify(input), request: input.request, artifacts: input.artifacts });
+        extra = res.conditions ?? {};
         if (res.exitCode !== undefined && res.exitCode !== 0) throw new FemidaError("verifier_failed", `sandcovery: bundle exited with code ${res.exitCode}: ${(res.stderr ?? "").slice(0, 500)}`);
         observations = parseObservations(res.stdout, "sandcovery runner");
       } catch (e) {
@@ -82,7 +88,7 @@ export function createSandcoveryRunner(provider: SandboxProvider | undefined): R
       return {
         observations,
         cleanup,
-        conditions: { kind: "sandcovery", provider: provider.name ?? "unnamed", isolation: "provider-managed; not independently verified by FEMIDA" },
+        conditions: { ...extra, kind: "sandcovery", provider: provider.name ?? "unnamed", isolation: "provider-managed; not independently verified by FEMIDA" },
       };
     },
   };

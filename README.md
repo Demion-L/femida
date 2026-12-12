@@ -67,7 +67,7 @@ done
 Вызовы anthropic/openai тарифицируются провайдером. Прогон на одной модели или с demo-провайдером **не** является двухмодельной проверкой.
 
 ## Известные ограничения
-- **Sandcovery**: адаптер не реализован; публичный REST/SDK изучен, нет ключа и разрешения на расходы — см. [docs/sandcovery.md](docs/sandcovery.md). Запрос `environment: "sandcovery"` даёт явную ошибку `environment_unavailable`, без отката на local.
+- **Sandcovery** (необязательно): независимый запуск verifier в VM Sandcovery внутри Docker-контейнера с `--network none`; включается ключом `SANDCOVERY_API_KEY`. Без ключа или при отказе провайдера прогон с `environment: "sandcovery"` завершается `failed` / `environment_unavailable` (без отчёта, без отката на local); приложение и режим `local` работают как раньше. Ограничения изоляции — в [docs/sandcovery.md](docs/sandcovery.md).
   `local` — дочерний процесс с лимитами и permission model Node, **не песочница**.
 - Единственный сценарий verifier — `orders_cleanup_v1`. Пакет без запроса verification не получает наблюдений FEMIDA: demo-оценщик вернёт `insufficient_evidence`, а положительный итог не станет подтверждением результата (`outcome.confirmed=false`).
 - Demo-оценщики не являются LLM; качество рассуждений real-режима зависит от выбранных моделей. Малые локальные модели дают слабые вердикты — финализатор не даёт им отменить найденный verifier дефект.

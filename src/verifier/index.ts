@@ -13,6 +13,7 @@ export type { LogicBundle } from "./bundle.js";
 export { runChecks } from "./logic.js";
 export type { SandboxProvider, SandboxRunInput, SandboxRunResult } from "./runners/sandcovery.js";
 export { createEnvSandboxProvider, createSandcoveryRunner } from "./runners/sandcovery.js";
+export { createSandcoveryHttpProvider } from "./runners/sandcovery-http.js";
 export { createLocalRunner } from "./runners/local.js";
 export { getSampleOrdersPackageInput } from "./fixtures/orders.js";
 export type { SampleVariant } from "./fixtures/orders.js";
@@ -21,8 +22,8 @@ export const VERIFIER_NAME = "femida-orders-cleanup-verifier";
 export const VERIFIER_VERSION = "orders_cleanup_v1/1";
 
 export interface CreateVerifierOptions {
-  /** Provider for environment 'sandcovery'. Default: env-based provider (FEMIDA_SANDCOVERY_*), which reports unavailable. */
-  sandboxProvider?: SandboxProvider;
+  /** Provider (or per-run factory) for environment 'sandcovery'. Default: env-based REST provider (SANDCOVERY_API_KEY); no key => unavailable. */
+  sandboxProvider?: SandboxProvider | (() => SandboxProvider);
   env?: NodeJS.ProcessEnv;
   local?: LocalRunnerOptions;
   now?: () => Date;
@@ -46,7 +47,7 @@ export function createVerifier(opts: CreateVerifierOptions = {}): VerifierServic
       };
       const environment = v.environment ?? "local";
       let runner: Runner;
-      if (environment === "sandcovery") runner = createSandcoveryRunner(opts.sandboxProvider ?? createEnvSandboxProvider(opts.env ?? process.env));
+      if (environment === "sandcovery") runner = createSandcoveryRunner(typeof opts.sandboxProvider === "function" ? opts.sandboxProvider() : opts.sandboxProvider ?? createEnvSandboxProvider(opts.env ?? process.env));
       else runner = local;
       const bundle = buildLogicBundle();
       const startedAt = now().toISOString();
