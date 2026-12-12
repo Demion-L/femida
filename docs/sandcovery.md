@@ -7,12 +7,12 @@
 ## Как работает
 Включается запросом `verification.environment: "sandcovery"` и ключом `SANDCOVERY_API_KEY` (опционально `SANDCOVERY_SLUG`, по умолчанию `ec2/2x4`;
 `SANDCOVERY_IMAGE`, по умолчанию `node:24-alpine`). На каждый прогон verifier создаётся ровно одна песочница:
-1. `POST /sandboxes` (`slug`, `docker: true`, `ttl_seconds` 900, `Idempotency-Key`), ожидание `status: running`;
+1. `POST /sandboxes` (`slug`, `docker: true`, `ttl_seconds` 300 (потолок 300 в тестовом режиме), `Idempotency-Key`), ожидание `status: running`;
 2. загрузка файлов бандла и `input.json` (`PUT /files/content`), `docker pull`;
 3. `docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 1g` с каталогом только для чтения;
 4. stdout разбирается тем же `parseObservations`, что и у `local`; `logicHash` бандла совпадает с локальным;
 5. `DELETE /sandboxes/{id}` **всегда**, и при успехе, и при любой ошибке (3 попытки; 404 считается «уже удалено»). Если удалить не удалось, это видно в
-   `cleanup.succeeded=false` и тексте ошибки; страховка — TTL песочницы (900 с), после него VM уничтожается провайдером, но до этого может тарифицироваться.
+   `cleanup.succeeded=false` и тексте ошибки; страховка — TTL песочницы (300 с), после него VM уничтожается провайдером, но до этого может тарифицироваться.
 
 ## Происхождение результатов
 В `verifier.conditions` каждого результата записаны: `kind: sandcovery`, `sandboxId`, провайдер/регион/размер VM, режим egress VM, параметры контейнера,
@@ -36,3 +36,10 @@
 
 ## Живой прогон
 `pnpm tsx scripts/live-sandcovery-check.ts [out.json]` — один ограниченный запуск (одна VM, затем удаление). Не входит в `pnpm check`.
+
+## Живой прогон (2026-12-12)
+
+Один ограниченный прогон `scripts/live-sandcovery-check.ts` (ec2/2x4, TTL 300 с): VM `sbx_01a26a5e-…` создана, verifier FEMIDA исполнен в
+`docker run --network none` на образце `invented`, VM уничтожена (DELETE 200; последующий GET: `end_reason=destroyed`). Статусы проверок совпали
+с local-режимом (5× confirmed_ok, `no_unexpected_changes=defect_found` — ожидаемо для образца). Результат: `docs/sandcovery-live-result.json`.
+Ограничения: VM egress `allow_all`; изоляция — Docker на VM провайдера, не проверена FEMIDA независимо; прогон один, устойчивость и параллельность не проверялись.

@@ -1,6 +1,6 @@
 /**
  * ONE bounded LIVE run of the FEMIDA verifier in Sandcovery (real VM, real Docker). Not part of `pnpm check`.
- * Requires SANDCOVERY_API_KEY in the environment (never printed). Creates one sandbox (default ec2/2x4, TTL 900s) and destroys it.
+ * Requires SANDCOVERY_API_KEY in the environment (never printed). Creates one sandbox (default ec2/2x4, TTL 300s) and destroys it.
  * Usage: SANDCOVERY_API_KEY=... pnpm tsx scripts/live-sandcovery-check.ts [out.json]
  * On provider refusal it records the reason and exits 3; it does not retry or explore the service.
  */

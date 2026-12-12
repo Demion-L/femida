@@ -1,0 +1,248 @@
+{
+  "kind": "live",
+  "at": "2026-12-12T13:10:01.932Z",
+  "wallMs": 66569,
+  "statusesMatchLocal": true,
+  "logicHashMatchesLocal": true,
+  "result": {
+    "observations": [
+      {
+        "id": "obs:unique_preserved",
+        "check": "unique_preserved",
+        "status": "confirmed_ok",
+        "rationale": "All 8 distinct usable source records are present in the cleaned output.",
+        "details": {
+          "expectedDistinctRecords": 8,
+          "cleanedRows": 9,
+          "cleanedDistinctRecords": 9,
+          "missingCount": 0,
+          "missing": [],
+          "missingTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "c754492b0ecd2eac2000ab3833646774dd4ddc8437e9a1811f50f84904f958fa"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:exact_duplicates_removed",
+        "check": "exact_duplicates_removed",
+        "status": "confirmed_ok",
+        "rationale": "No exact duplicates remain in the cleaned output (source had 2 surplus duplicate row(s)).",
+        "details": {
+          "sourceUsableRows": 10,
+          "sourceExactDuplicateRows": 2,
+          "cleanedRows": 9,
+          "duplicatedRecordsInCleaned": 0,
+          "surplusRows": 0,
+          "examples": [],
+          "examplesTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "c754492b0ecd2eac2000ab3833646774dd4ddc8437e9a1811f50f84904f958fa"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:distinct_same_id_preserved",
+        "check": "distinct_same_id_preserved",
+        "status": "confirmed_ok",
+        "rationale": "All 4 distinct records across 2 shared order_id group(s) are preserved.",
+        "details": {
+          "sameIdGroupsInSource": 2,
+          "distinctRecordsInSameIdGroups": 4,
+          "vacuous": false,
+          "lostCount": 0,
+          "lost": [],
+          "lostTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "c754492b0ecd2eac2000ab3833646774dd4ddc8437e9a1811f50f84904f958fa"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:amounts_aggregates_correct",
+        "check": "amounts_aggregates_correct",
+        "status": "confirmed_ok",
+        "rationale": "All 3 aggregate group(s) match exactly; grand total 151.15.",
+        "details": {
+          "expectedGroups": 3,
+          "actualGroups": 3,
+          "expectedOrderCount": "8",
+          "actualOrderCount": "8",
+          "expectedGrandTotal": "151.15",
+          "actualGrandTotal": "151.15",
+          "unparsedActualTotals": 0,
+          "missingGroups": [],
+          "missingGroupCount": 0,
+          "extraGroups": [],
+          "extraGroupCount": 0,
+          "wrongGroups": [],
+          "wrongGroupCount": 0,
+          "malformedRows": [],
+          "malformedRowCount": 0,
+          "duplicateGroups": [],
+          "duplicateGroupCount": 0
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "agg",
+            "sha256": "5e0869325f7d9c6d7a1ca8fee9af81f3ae4885aed29ccc978a254aff9dcd90ad"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:rejected_rows_reported",
+        "check": "rejected_rows_reported",
+        "status": "confirmed_ok",
+        "rationale": "Rejected report lists exactly the 3 unusable source row(s).",
+        "details": {
+          "expectedRejected": 3,
+          "reportedRows": 3,
+          "matched": 3,
+          "missingCount": 0,
+          "missing": [],
+          "missingTruncated": false,
+          "extraCount": 0,
+          "extra": [],
+          "extraTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "rej",
+            "sha256": "5224234632242effcde61bac141abd89e09c44d3fdc24a0c03624974eeda1e9a"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:no_unexpected_changes",
+        "check": "no_unexpected_changes",
+        "status": "defect_found",
+        "rationale": "1 cleaned row(s) are not an expected usable source record (invented, altered, or unusable rows kept).",
+        "details": {
+          "cleanedRows": 9,
+          "unexpectedCount": 1,
+          "classes": {
+            "malformed_row": 0,
+            "unusable_row_kept": 0,
+            "altered_record": 0,
+            "invented_record": 1
+          },
+          "unexpected": [
+            {
+              "cleanedRow": 9,
+              "class": "invented_record",
+              "record": {
+                "order_id": "Z-9",
+                "customer_id": "C9",
+                "amount": "50.00",
+                "currency": "USD",
+                "note": ""
+              }
+            }
+          ],
+          "unexpectedTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "c754492b0ecd2eac2000ab3833646774dd4ddc8437e9a1811f50f84904f958fa"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      }
+    ],
+    "verifier": {
+      "name": "femida-orders-cleanup-verifier",
+      "version": "orders_cleanup_v1/1",
+      "logicHash": "70e4a6afcfd7aab061cda44f4c41d45e45c5ff8e4f73d51962f7cc7372e4804b",
+      "runner": "sandcovery",
+      "conditions": {
+        "sandboxId": "sbx_01a26a5e-ee89-778e-b335-8ad60dbab0c1",
+        "slug": "ec2/2x4",
+        "sandboxProvider": "ec2",
+        "region": null,
+        "vcpu": 2,
+        "memoryMib": 4096,
+        "vmEgress": "allow_all",
+        "container": {
+          "image": "node:24-alpine",
+          "network": "none",
+          "readOnly": true,
+          "capDropAll": true,
+          "noNewPrivileges": true,
+          "pidsLimit": 128,
+          "memory": "1g",
+          "hostMounts": "work dir read-only"
+        },
+        "execDurationMs": 2341,
+        "sandboxTtlSeconds": 300,
+        "note": "Container has no network, but the VM keeps provider-default egress; isolation strength is Docker on a provider-managed VM and is not independently verified by FEMIDA.",
+        "kind": "sandcovery",
+        "provider": "sandcovery-rest",
+        "isolation": "provider-managed; not independently verified by FEMIDA"
+      }
+    },
+    "startedAt": "2026-12-12T13:08:55.478Z",
+    "finishedAt": "2026-12-12T13:10:01.818Z",
+    "cleanup": {
+      "attempted": true,
+      "succeeded": true,
+      "detail": "sandbox sbx_01a26a5e-ee89-778e-b335-8ad60dbab0c1 destroyed (HTTP 200, attempt 1)"
+    }
+  }
+}

@@ -135,3 +135,12 @@ describe("Sandcovery REST adapter (stubbed fetch, NOT a live run)", () => {
     expect(() => createSandcoveryHttpProvider({ apiKey: KEY, baseUrl: "http://example.com/api/v1" })).toThrow(/https/);
   });
 });
+
+describe("sandbox TTL cap (owner test-mode limit)", () => {
+  it.each([[undefined, 300], [900, 300], [10, 60], [120, 120]])("ttlSeconds=%s -> requested %s", async (ttl, want) => {
+    const { s, verifier } = mk(happy({ execs: (cmd) => ({ exit_code: 0, stdout: cmd.startsWith("docker run") ? observationsJson() : "" }) }), ttl === undefined ? {} : { ttlSeconds: ttl });
+    await verifier().verify(pkg());
+    const create = s.calls.find((c) => c.method === "POST" && c.path === "/api/v1/sandboxes")!;
+    expect(JSON.parse(create.body!).ttl_seconds).toBe(want);
+  });
+});

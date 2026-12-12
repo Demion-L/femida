@@ -21,7 +21,7 @@ export interface SandcoveryHttpOptions {
   slug?: string;
   /** Container image with Node >= 24. */
   image?: string;
-  /** Sandbox TTL (safety net), seconds, 60..86400. */
+  /** Sandbox TTL (safety net), seconds, clamped to 60..300 (owner-set test-mode cap). */
   ttlSeconds?: number;
   /** Max time for the container run, seconds. */
   runTimeoutSeconds?: number;
@@ -44,8 +44,8 @@ export function createSandcoveryHttpProvider(opts: SandcoveryHttpOptions): Sandb
   assertSafeBase(baseUrl);
   const slug = opts.slug ?? "ec2/2x4";
   const image = opts.image ?? "node:24-alpine";
-  const ttlSeconds = Math.min(86400, Math.max(60, opts.ttlSeconds ?? 900));
-  const runTimeoutSeconds = Math.max(5, opts.runTimeoutSeconds ?? 120);
+  const ttlSeconds = Math.min(300, Math.max(60, opts.ttlSeconds ?? 300));
+  const runTimeoutSeconds = Math.max(5, opts.runTimeoutSeconds ?? 60);
   const readyTimeoutMs = opts.readyTimeoutMs ?? 120_000;
   const requestTimeoutMs = opts.requestTimeoutMs ?? 30_000;
   const doFetch = opts.fetch ?? fetch;
@@ -141,7 +141,7 @@ export function createSandcoveryHttpProvider(opts: SandcoveryHttpOptions): Sandb
       if (mk.exitCode !== 0) throw new FemidaError("environment_unavailable", `Sandcovery sandbox could not prepare a work directory (exit ${mk.exitCode})`);
       for (const [rel, content] of Object.entries(files)) await upload(id, `${dir}/${rel}`, content);
 
-      const pull = await exec(id, `docker pull -q ${image}`, 240);
+      const pull = await exec(id, `docker pull -q ${image}`, 120);
       if (pull.exitCode !== 0) throw new FemidaError("environment_unavailable", `Sandcovery sandbox could not pull image ${image} (exit ${pull.exitCode}): ${scrub(pull.stderr).slice(0, 300)}`, true);
 
       const run = await exec(
