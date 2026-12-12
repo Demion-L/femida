@@ -165,10 +165,12 @@ export async function renderForm(main, params) {
   const sampleSel = select("sample", [["correct","Sample: correct result"],["lossy","Defect: orders lost"],["dup_kept","Defect: duplicates kept"],["id_collapsed","Defect: records with the same ID collapsed"],["bad_totals","Defect: wrong totals"],["unreported_rejects","Defect: rejected rows not reported"],["invented","Defect: records invented"],["insufficient","Insufficient: no artifacts"],["plan","Plan evaluation (pre_execution)"]], "correct");
   sampleSel.setAttribute("aria-label", "Sample variant");
   const importInput = h("input", { type: "file", accept: "application/json,.json", "aria-label": "Import package from JSON", hidden: true });
-  form.append(h("div", { class: "btns" }, submit,
+  // Sample / import controls go to the TOP of the form (they were at the very bottom, far from where a demo starts).
+  form.prepend(h("div", { class: "btns", role: "group", "aria-label": "Start from a sample or import" },
     sampleSel, h("button", { type: "button", id: "load-sample", onclick: loadSample }, "Load sample"),
     h("button", { type: "button", onclick: () => importInput.click() }, "Import JSON"), importInput,
-    h("button", { type: "button", onclick: exportJson }, "Export JSON"), status));
+    h("button", { type: "button", onclick: exportJson }, "Export JSON")));
+  form.append(h("div", { class: "btns" }, submit, status));
 
   let previousPackageId = reviseId || undefined;
 

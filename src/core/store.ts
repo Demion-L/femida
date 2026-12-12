@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
   FemidaError, PackageInputSchema, PrimaryResultSchema, ReviewResultSchema, VerifierResultSchema, FinalReportSchema,
@@ -42,6 +44,8 @@ const TERMINAL: RunState[] = ["completed", "failed"];
 export class Store {
   private db: DatabaseSync;
   constructor(path: string) {
+    // a fresh checkout has no data/ directory (git-ignored): create it for file databases
+    if (path !== ":memory:" && !path.startsWith("file:")) mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
     this.db.exec(SCHEMA);

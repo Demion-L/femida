@@ -176,3 +176,17 @@ describe("restart persistence", () => {
     await app2.close();
   });
 });
+
+describe("Store on a fresh checkout", () => {
+  it("creates the parent directory of a file database", async () => {
+    const { mkdtempSync, existsSync, rmSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const base = mkdtempSync(join(tmpdir(), "femida-store-"));
+    const db = join(base, "nested", "dir", "x.db");
+    const app = mkApp(fakes(), db);
+    await app.close();
+    expect(existsSync(db)).toBe(true);
+    rmSync(base, { recursive: true, force: true });
+  });
+});

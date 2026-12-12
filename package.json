@@ -13,6 +13,8 @@
     "build": "tsc -p tsconfig.build.json",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "start": "tsx src/main.ts",
+    "demo": "env -u SANDCOVERY_API_KEY FEMIDA_MODE=demo FEMIDA_DB=data/demo.db tsx src/main.ts",
+    "demo:reports": "tsx scripts/render-saved-reports.ts",
     "cli": "tsx src/cli.ts"
   },
   "dependencies": {

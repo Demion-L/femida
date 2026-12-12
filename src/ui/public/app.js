@@ -1,5 +1,5 @@
 import { h, clear, announce } from "./dom.js";
-import { onAuthRequired, setToken } from "./api.js";
+import { onAuthRequired, setToken, meta } from "./api.js";
 import { renderForm } from "./form.js";
 import { renderPackages, renderPackage } from "./packages.js";
 import { renderRun, renderRuns } from "./runs.js";
@@ -63,6 +63,14 @@ async function route() {
   announce(document.querySelector("main h1")?.textContent || "");
   main.focus({ preventScroll: true });
 }
+
+// Always-visible mode banner (not part of #main, so it survives navigation). Demo evaluators must never be mistaken for LLMs.
+meta().then((m) => {
+  if (m.mode !== "demo") return;
+  const bar = h("div", { class: "notice warn", role: "note", id: "mode-banner", style: "margin:0;border-radius:0;text-align:center" },
+    h("strong", null, "DEMO MODE"), " — the Primary and Reviewer here are deterministic rule engines (", h("code", null, "demo:rule-*"), "), not LLMs. Real-model results are saved separately: see docs/DEMO.md.");
+  document.querySelector(".site-header").after(bar);
+}).catch(() => { /* auth dialog handles 401; banner is informational */ });
 
 window.addEventListener("hashchange", route);
 route();

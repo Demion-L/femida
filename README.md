@@ -6,6 +6,8 @@ does not fix its result, does not change the criteria, and does not treat the ag
 
 First scenario: cleaning and aggregating an orders table (CSV/JSON) — `orders_cleanup_v1` (semantics: [docs/adr/001](docs/adr/001-orders-cleanup-semantics.md)).
 
+**Demo:** `pnpm demo` starts an offline demo (rule-based evaluators, clearly bannered); see [docs/DEMO.md](docs/DEMO.md) for the walkthrough and the saved real-model results.
+
 ## How it works
 
 1. **Evaluation package** (task, expected result, `pre_execution|post_execution` mode, criteria with category/required/applicability, data,
