@@ -74,8 +74,8 @@ meta().then((m) => {
   const more = h("div", { id: "mode-more", hidden: true, class: "mode-more" },
     h("p", null, "In Demo mode the Primary and Reviewer are simple deterministic programs (", h("code", null, "demo:rule-primary-v1"), ", ", h("code", null, "demo:rule-reviewer-v1"), "), not language models. Nothing is sent to external services and no API keys are used."),
     h("p", null, "The independent data checks and the final verdict rules are the real FEMIDA code. Results of real model runs are saved separately (docs/DEMO.md); they are not produced here."));
-  const toggle = h("button", { type: "button", class: "link", "aria-expanded": "false", "aria-controls": "mode-more" }, "Details");
-  toggle.addEventListener("click", () => { const open = more.hidden; more.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Hide" : "Details"; });
+  const toggle = h("button", { type: "button", class: "about-btn", "aria-expanded": "false", "aria-controls": "mode-more" }, "About demo ⓘ");
+  toggle.addEventListener("click", () => { const open = more.hidden; more.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); });
   const bar = h("div", { class: "mode-banner", role: "note", id: "mode-banner" },
     h("div", { class: "wrap" }, h("strong", null, "Demo mode"), " · demonstration algorithms, not LLMs ", toggle, more));
   document.querySelector(".site-header").after(bar);

@@ -151,3 +151,13 @@ button.quiet:hover, button.quiet[aria-expanded="true"] { color: var(--text); bor
 .menu button { justify-content: flex-start; border: 0; background: transparent; width: 100%; }
 .menu button:hover, .menu button:focus-visible { background: var(--info-bg); }
 @media (max-width: 600px) { .menu-wrap { margin-left: 0; } .menu { left: 0; right: auto; max-width: calc(100vw - 2rem); } }
+
+/* ── page navigation buttons and demo-mode "About" action ── */
+.crumbs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+a.navbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); text-decoration: none; font-size: .92rem; }
+a.navbtn:hover { border-color: var(--accent); background: var(--info-bg); }
+a.navbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mode-banner .about-btn { min-height: 32px; padding: 0 .65rem; margin-left: .4rem; font-size: .85rem; font-weight: 600; border: 1px solid var(--warn); border-radius: 999px; background: transparent; color: var(--warn); }
+.mode-banner .about-btn:hover, .mode-banner .about-btn[aria-expanded="true"] { background: var(--warn); color: var(--warn-bg); }
+.mode-banner .about-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 600px) { .mode-banner .about-btn { min-height: 44px; } }

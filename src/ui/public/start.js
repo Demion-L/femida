@@ -57,7 +57,7 @@ async function launch({ input, idempotencyKey, setBusy, errorSlot, state }) {
 }
 
 export async function renderDemo(main) {
-  main.append(h("p", null, h("a", { href: "#/" }, "← Back")), h("h1", null, "Choose a scenario"),
+  main.append(h("nav", { class: "crumbs", "aria-label": "Page navigation" }, h("a", { class: "navbtn", href: "#/" }, "← Back")), h("h1", null, "Choose a scenario"),
     h("p", { class: "lead" }, "Each case is a different story about the same agent task: cleaning an orders table. Click one to run it."));
   const errorSlot = h("div", { "aria-live": "assertive" });
   const btns = [];
@@ -96,7 +96,7 @@ function parseHint(e, src) {
 }
 
 export async function renderImport(main) {
-  main.append(h("p", null, h("a", { href: "#/" }, "← Back")), h("h1", null, "Import JSON"),
+  main.append(h("nav", { class: "crumbs", "aria-label": "Page navigation" }, h("a", { class: "navbtn", href: "#/" }, "← Back")), h("h1", null, "Import JSON"),
     h("p", { class: "lead" }, "Choose a package file or paste its JSON, then import it. FEMIDA validates it and shows a short summary; you start the evaluation yourself."));
   const errorSlot = h("div", { "aria-live": "assertive" });
   const fileInput = h("input", { type: "file", accept: "application/json,.json", id: "import-file" });

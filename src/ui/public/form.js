@@ -57,7 +57,7 @@ export async function renderForm(main, params) {
   const reviseId = params.get("revise");
   const checkIds = m.checkIds, categories = m.categories;
 
-  main.append(h("p", { class: "crumbs" }, h("a", { href: "#/" }, "← Back to start")), h("h1", null, reviseId ? "Advanced setup: package revision" : "Advanced setup"));
+  main.append(h("nav", { class: "crumbs", "aria-label": "Page navigation" }, h("a", { class: "navbtn", href: "#/" }, "← Back to start")), h("h1", null, reviseId ? "Advanced setup: package revision" : "Advanced setup"));
   const errorSlot = h("div", { "aria-live": "assertive" });
   const form = h("form", { novalidate: true, "aria-describedby": "form-intro" });
   main.append(h("p", { id: "form-intro", class: "hint" }, "Manual package setup for special cases. To try FEMIDA quickly, go back and use Run demo. FEMIDA verifies the result independently and does not execute submitted code."), errorSlot, form);

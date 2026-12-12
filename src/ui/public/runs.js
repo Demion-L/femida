@@ -199,7 +199,7 @@ function verdictHero(rep, run) {
 function render(container, run, pkg) {
   container.replaceChildren();
   const rep = run.report;
-  container.append(h("p", { class: "crumbs" }, h("a", { href: "#/" }, "← Start screen"), " · ", h("a", { href: "#/runs" }, "Run history")));
+  container.append(h("nav", { class: "crumbs", "aria-label": "Page navigation" }, h("a", { class: "navbtn", href: "#/" }, "← Start screen"), h("a", { class: "navbtn", href: "#/runs" }, "Run history")));
   container.append(h("h1", null, rep ? "Evaluation result" : run.error ? "Evaluation did not finish" : "Evaluation in progress"));
 
   // anchors for refs must exist before building criteria
