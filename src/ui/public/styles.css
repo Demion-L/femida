@@ -67,9 +67,9 @@ th { background: var(--info-bg); white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 caption { text-align: left; padding: .5rem .65rem; font-weight: 600; }
 .badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .82rem; font-weight: 600; border: 1px solid currentColor; white-space: nowrap; }
-.badge.pass, .badge.confirmed_ok, .badge.completed { color: var(--ok); background: var(--ok-bg); }
+.badge.pass, .badge.pass_with_concerns, .badge.confirmed_ok, .badge.completed { color: var(--ok); background: var(--ok-bg); }
 .badge.fail, .badge.defect_found, .badge.failed, .badge.check_error { color: var(--bad); background: var(--bad-bg); }
-.badge.insufficient_evidence, .badge.insufficient_data, .badge.conflict { color: var(--warn); background: var(--warn-bg); }
+.badge.insufficient_evidence, .badge.insufficient_data, .badge.conflict, .badge.unresolved_conflict, .badge.pass_with_concerns { color: var(--warn); background: var(--warn-bg); }
 .badge.neutral { color: var(--muted); }
 .verdict { font-size: 1.4rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 ol.stepper { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0 0 1rem; counter-reset: step; }

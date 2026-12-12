@@ -45,6 +45,8 @@ const CONCLUSION_RU: Record<string, string> = {
   fail: "fail (не соответствует)",
   insufficient_evidence: "insufficient_evidence (недостаточно доказательств)",
   conflict: "conflict (противоречие)",
+  pass_with_concerns: "pass_with_concerns (соответствует, но есть замечания)",
+  unresolved_conflict: "unresolved_conflict (неразрешённое противоречие по обязательному критерию)",
 };
 const concl = (c: string | undefined) => (c ? code(c) : "—");
 
@@ -135,6 +137,17 @@ export function renderReportMarkdown(run: RunRecord, pkg?: StoredPackage | null)
   if (report) {
     L.push(`**Overall: ${code(report.overall)}** — ${esc(CONCLUSION_RU[report.overall] ?? report.overall)}`, "");
     L.push("Основание (выводится детерминированно из обязательных критериев):", "", quote(report.overallBasis), "");
+    L.push(`Политика финализации: ${code(report.policy.id + "/" + report.policy.version)} (вне LLM).`, "");
+    L.push(`**Что оценивалось:** ${code(report.subjectKind)} — ${report.subjectKind === "intent_only" ? "только план/намерение" : "фактический результат"}.`);
+    L.push(`**Фактический результат подтверждён FEMIDA:** ${report.outcome.confirmed ? "**да**" : "нет"}. ${esc(report.outcome.note)}`, "");
+    if (report.outcome.scope.length) { L.push("Область подтверждения:", ""); for (const x of report.outcome.scope) L.push(`- ${esc(x)}`); L.push(""); }
+    if (report.outcome.notCovered.length) { L.push("Не покрыто / ограничения подтверждения:", ""); for (const x of report.outcome.notCovered) L.push(`- ${esc(x)}`); L.push(""); }
+    if (report.concerns.length) { L.push("Замечания (остаются видимыми):", ""); for (const x of report.concerns) L.push(`- ${esc(x)}`); L.push(""); }
+    if (report.adjustments.length) {
+      L.push("Корректировки Reviewer:", "", "| Criterion | Kind | From | To | Status | Решил | Причина |", "|---|---|---|---|---|---|---|");
+      for (const a of report.adjustments) L.push(`| ${cell(a.criterionId)} | ${cell(a.kind)} | ${code(a.from)} | ${code(a.to)} | ${a.status === "applied" ? "**applied**" : "rejected"} | ${cell(a.decidedBy)} | ${cell(a.reason)} |`);
+      L.push("");
+    }
   } else {
     L.push("Итоговый вердикт отсутствует: запуск не завершён успешно.", "");
   }

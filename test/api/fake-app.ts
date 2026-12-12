@@ -93,10 +93,11 @@ export class FakeApp implements FemidaApp {
     run.review = { model: model("b"), rawResponse: "{}", decision: "confirm", summary: "ok", accepted: [], rejected: [], normalization: [], attempts: 1 };
     const report: FinalReport = {
       runId: run.runId, packageId: run.packageId, packageChecksum: run.packageChecksum, mode: pkg.content.mode, overall: concl,
-      overallBasis: "mandatory criterion c1 " + concl,
+      overallBasis: "mandatory criterion c1 " + concl, policy: { id: "femida.finalization", version: 1 }, subjectKind: "actual_result",
+      outcome: { confirmed: outcome === "pass", scope: outcome === "pass" ? ["unique_preserved (obs:unique_preserved)"] : [], notCovered: [], note: "test" }, concerns: [], adjustments: [],
       criteria: [
-        { criterionId: "c1", title: "Unique preserved", category: "Correctness", mandatory: true, applicable: true, primaryConclusion: concl, finalConclusion: concl, adjustedByReviewer: false, rationale: "because", evidenceRefs: ["obs:unique_preserved", "ev1"], missingEvidence: [] },
-        { criterionId: "c2", title: "Style", category: "Completeness", mandatory: false, applicable: false, notApplicableReason: "no style rules", adjustedByReviewer: false, evidenceRefs: [], missingEvidence: [] },
+        { criterionId: "c1", title: "Unique preserved", category: "Correctness", mandatory: true, applicable: true, primaryConclusion: concl, finalConclusion: concl, adjustedByReviewer: false, policyNotes: [], rationale: "because", evidenceRefs: ["obs:unique_preserved", "ev1"], missingEvidence: [] },
+        { criterionId: "c2", title: "Style", category: "Completeness", mandatory: false, applicable: false, notApplicableReason: "no style rules", adjustedByReviewer: false, policyNotes: [], evidenceRefs: [], missingEvidence: [] },
       ],
       observations: [obs], evidenceProvenance: [{ id: "ev1", claimed: "agent_report", established: "unestablished" }, { id: "obs:unique_preserved", claimed: "femida_verifier", established: "femida_verifier" }],
       primaryModel: model("a"), reviewerModel: model("b"), reviewDecision: "confirm", limitations: ["small sample"], generatedAt: run.updatedAt,

@@ -289,7 +289,19 @@ export const RunConfigSchema = z.object({
 export type RunConfig = z.infer<typeof RunConfigSchema>;
 
 // ───────────── Final report ─────────────
-export const OverallSchema = z.enum(["pass", "fail", "insufficient_evidence", "conflict"]);
+export const OverallSchema = z.enum(["pass", "pass_with_concerns", "fail", "insufficient_evidence", "unresolved_conflict"]);
+export const FINALIZATION_POLICY = { id: "femida.finalization", version: 1 } as const;
+
+export const AppliedAdjustmentSchema = z.object({
+  criterionId: IdSchema,
+  kind: AdjustmentKindSchema,
+  from: ConclusionSchema,
+  to: ConclusionSchema,
+  status: z.enum(["applied", "rejected"]),
+  /** why applied / why rejected (by reviewer-stage validation or by the finalization policy) */
+  reason: z.string(),
+  decidedBy: z.enum(["review_validation", "finalization_policy"]),
+});
 
 export const FinalCriterionSchema = z.object({
   criterionId: IdSchema,
@@ -301,6 +313,10 @@ export const FinalCriterionSchema = z.object({
   primaryConclusion: ConclusionSchema.optional(),
   finalConclusion: ConclusionSchema.optional(),
   adjustedByReviewer: z.boolean(),
+  /** who determined finalConclusion */
+  finalSource: z.enum(["primary", "reviewer", "policy"]).optional(),
+  /** deterministic policy interventions on this criterion (empty if none) */
+  policyNotes: z.array(z.string()).default([]),
   rationale: z.string().optional(),
   evidenceRefs: z.array(z.string()),
   missingEvidence: z.array(z.string()),
@@ -314,6 +330,20 @@ export const FinalReportSchema = z.object({
   overall: OverallSchema,
   /** why overall is what it is, derived deterministically from mandatory criteria */
   overallBasis: z.string(),
+  /** versioned finalization policy that produced `overall` (outside the LLMs) */
+  policy: z.object({ id: z.string(), version: z.number().int() }),
+  /** what was evaluated: only a plan/intent, or an actual result */
+  subjectKind: z.enum(["intent_only", "actual_result"]),
+  /** whether the ACTUAL result is confirmed by FEMIDA-established observations, and how far */
+  outcome: z.object({
+    confirmed: z.boolean(),
+    scope: z.array(z.string()),
+    notCovered: z.array(z.string()),
+    note: z.string(),
+  }),
+  /** non-blocking issues that remain visible (optional criteria, check errors, reviewer disagreements ...) */
+  concerns: z.array(z.string()),
+  adjustments: z.array(AppliedAdjustmentSchema),
   criteria: z.array(FinalCriterionSchema),
   observations: z.array(ObservationSchema),
   /** evidence whose independence was established by FEMIDA vs only claimed */

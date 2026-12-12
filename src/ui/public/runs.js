@@ -118,6 +118,12 @@ function render(container, run, pkg) {
     const rep = run.report;
     container.append(h("h2", null, "Итоговый отчёт"),
       h("div", { class: "card" }, h("div", { class: "verdict" }, "Итог: ", badge(rep.overall)), h("p", null, rep.overallBasis),
+        kv([["Что оценивалось", rep.subjectKind === "intent_only" ? "intent_only — только план/намерение" : "actual_result — фактический результат"],
+          ["Результат подтверждён FEMIDA", rep.outcome.confirmed ? "да" : "нет"], ["Пояснение", rep.outcome.note],
+          ["Область подтверждения", rep.outcome.scope.length ? list(rep.outcome.scope) : "—"], ["Не покрыто", rep.outcome.notCovered.length ? list(rep.outcome.notCovered) : "—"],
+          ["Политика", `${rep.policy.id}/${rep.policy.version} (вне LLM)`]]),
+        rep.concerns.length ? h("div", null, h("h3", null, "Замечания"), list(rep.concerns)) : "",
+        rep.adjustments.length ? table(["Критерий", "Вид", "Было", "Предложено", "Статус", "Причина"], rep.adjustments.map((a) => [h("code", null, a.criterionId), a.kind, badge(a.from), badge(a.to), a.status, a.reason]), "Корректировки Reviewer") : "",
         h("div", { class: "btns" },
           h("button", { type: "button", onclick: () => dl(`/api/runs/${encodeURIComponent(run.runId)}/report.md`, `femida-report-${run.runId}.md`) }, "Скачать Markdown"),
           h("button", { type: "button", onclick: () => dl(`/api/runs/${encodeURIComponent(run.runId)}/report.json`, `femida-report-${run.runId}.json`) }, "Скачать JSON"))),

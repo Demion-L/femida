@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { FemidaClient, FemidaClientError } from "./api/client.js";
 import type { RunRecord } from "./contracts/index.js";
 
-/** Exit codes: 0 pass, 1 fail, 2 technical failure, 3 insufficient_evidence/conflict. */
+/** Exit codes: 0 pass/pass_with_concerns, 1 fail, 2 technical failure, 3 insufficient_evidence/unresolved_conflict. */
 export const EXIT = { pass: 0, fail: 1, technical: 2, inconclusive: 3 } as const;
 
 export interface CliIO { out(s: string): void; err(s: string): void }
@@ -15,13 +15,13 @@ const USAGE = `FEMIDA CLI  (env: FEMIDA_URL=http://127.0.0.1:8787, FEMIDA_TOKEN)
   status <runId>                     show run state
   report <runId> [--format md|json]  print final report
   list [--packages]                  list runs (or packages)
-Exit codes: 0 pass | 1 fail | 2 technical failure | 3 insufficient_evidence/conflict`;
+Exit codes: 0 pass/pass_with_concerns | 1 fail | 2 technical failure | 3 insufficient_evidence/unresolved_conflict`;
 
 export function exitForRun(run: RunRecord): number {
   if (run.state === "failed" || run.error) return EXIT.technical;
   if (run.state !== "completed" || !run.report) return EXIT.technical;
   switch (run.report.overall) {
-    case "pass": return EXIT.pass;
+    case "pass": case "pass_with_concerns": return EXIT.pass;
     case "fail": return EXIT.fail;
     default: return EXIT.inconclusive;
   }
@@ -87,7 +87,7 @@ export async function runCli(argv: string[], env: Record<string, string | undefi
         if (fmt !== "md" && fmt !== "json") { io.err("--format must be md or json"); return EXIT.technical; }
         const report = await c.getReport(pos[0]);
         io.out(fmt === "json" ? JSON.stringify(report, null, 2) : await c.getReportMarkdown(pos[0]));
-        return report.overall === "pass" ? 0 : report.overall === "fail" ? 1 : 3;
+        return report.overall === "pass" || report.overall === "pass_with_concerns" ? 0 : report.overall === "fail" ? 1 : 3;
       }
       case "list": {
         if (flags.packages) {

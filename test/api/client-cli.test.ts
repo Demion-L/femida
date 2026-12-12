@@ -89,7 +89,7 @@ describe("CLI exit codes", () => {
     await app.waitForRun(runId);
     app.getRun(runId)!.report!.overall = "insufficient_evidence";
     expect((await cli(["status", runId])).code).toBe(3);
-    app.getRun(runId)!.report!.overall = "conflict";
+    app.getRun(runId)!.report!.overall = "unresolved_conflict";
     expect((await cli(["report", runId, "--format", "json"])).code).toBe(3);
   });
   it("technical failure => 2 and clearly labelled", async () => {

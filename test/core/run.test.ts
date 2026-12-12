@@ -21,7 +21,8 @@ describe("run orchestration", () => {
     expect(done.review!.rawResponse).toBe("RAW-REVIEW");
     expect(done.events.map((e) => e.kind)).toContain("review_done");
     const rep = app.getReport(r.runId)!;
-    expect(rep.overall).toBe("pass");
+    expect(rep.overall).toBe("pass_with_concerns");
+    expect(rep.concerns.some((c) => c.includes("c2"))).toBe(true);
     expect(rep.packageChecksum).toBe(p.checksum);
     expect(rep.evidenceProvenance).toContainEqual({ id: "e1", claimed: "third_party", established: "unestablished" });
     expect(rep.evidenceProvenance).toContainEqual({ id: "obs:unique_preserved", claimed: "femida_verifier", established: "femida_verifier" });

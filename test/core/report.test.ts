@@ -17,15 +17,15 @@ function run(criteria: ReturnType<typeof crit>[], verdicts: Record<string, C>, a
 
 describe("report derivation", () => {
   const table: Array<{ name: string; v: Record<string, C>; adj?: Adjustment[]; overall: string }> = [
-    { name: "all pass", v: { m1: "pass", m2: "pass", o: "fail" }, overall: "pass" },
+    { name: "all pass", v: { m1: "pass", m2: "pass", o: "pass" }, overall: "pass" },
     { name: "mandatory fail beats conflict", v: { m1: "fail", m2: "conflict", o: "pass" }, overall: "fail" },
-    { name: "conflict beats insufficient", v: { m1: "conflict", m2: "insufficient_evidence", o: "pass" }, overall: "conflict" },
+    { name: "conflict beats insufficient", v: { m1: "conflict", m2: "insufficient_evidence", o: "pass" }, overall: "unresolved_conflict" },
     { name: "insufficient", v: { m1: "pass", m2: "insufficient_evidence", o: "pass" }, overall: "insufficient_evidence" },
-    { name: "optional fail ignored", v: { m1: "pass", m2: "pass", o: "fail" }, overall: "pass" },
+    { name: "optional fail stays visible as a concern", v: { m1: "pass", m2: "pass", o: "fail" }, overall: "pass_with_concerns" },
     { name: "reviewer downgrades pass->fail", v: { m1: "pass", m2: "pass", o: "pass" }, adj: [adj("m1", "pass", "fail")], overall: "fail" },
-    { name: "reviewer upgrades fail->pass", v: { m1: "fail", m2: "pass", o: "pass" }, adj: [adj("m1", "fail", "pass")], overall: "pass" },
-    { name: "adjustment on optional doesn't change overall", v: { m1: "pass", m2: "pass", o: "pass" }, adj: [adj("o", "pass", "fail")], overall: "pass" },
-    { name: "mismatched original ignored", v: { m1: "pass", m2: "pass", o: "pass" }, adj: [adj("m1", "fail", "insufficient_evidence")], overall: "pass" },
+    { name: "reviewer upgrade to pass with a dangling evidence ref is rejected by policy", v: { m1: "fail", m2: "pass", o: "pass" }, adj: [adj("m1", "fail", "pass")], overall: "fail" },
+    { name: "adjustment on optional doesn't change overall", v: { m1: "pass", m2: "pass", o: "pass" }, adj: [adj("o", "pass", "fail")], overall: "pass_with_concerns" },
+    { name: "mismatched original ignored", v: { m1: "pass", m2: "pass", o: "pass" }, adj: [adj("m1", "fail", "insufficient_evidence")], overall: "pass_with_concerns" },
   ];
   for (const t of table) it(t.name, () => {
     const r = run([crit("m1", true), crit("m2", true), crit("o", false)], t.v, t.adj);
@@ -37,7 +37,7 @@ describe("report derivation", () => {
     const r = run([crit("m1", true)], { m1: "pass" }, [adj("m1", "pass", "fail")]);
     expect(r.criteria[0]).toMatchObject({ primaryConclusion: "pass", finalConclusion: "fail", adjustedByReviewer: true, rationale: "adj", evidenceRefs: ["obs:x"] });
     expect(r.reviewDecision).toBe("adjust");
-    expect(r.limitations.some((l) => l.includes("adjusted"))).toBe(true);
+    expect(r.limitations.some((l: string) => l.includes("decision: adjust"))).toBe(true);
   });
   it("no mandatory applicable criteria => insufficient_evidence", () => {
     const r = run([crit("o", false), crit("m", true, false)], { o: "pass" });
@@ -52,17 +52,17 @@ describe("report derivation", () => {
   it("missing primary verdict => insufficient_evidence", () => {
     const r = run([crit("m1", true)], {});
     expect(r.overall).toBe("insufficient_evidence");
-    expect(r.limitations.some((l) => l.includes("No primary verdict"))).toBe(true);
+    expect(r.limitations.some((l: string) => l.includes("No primary verdict"))).toBe(true);
   });
   it("limitations and provenance", () => {
     const a = run([crit("m1", true)], { m1: "pass" });
     expect(a.limitations).toContain("L");
-    expect(a.limitations.some((l) => l.includes("No independent verification performed"))).toBe(true);
+    expect(a.limitations.some((l: string) => l.includes("No independent verification performed"))).toBe(true);
     expect(a.limitations).toContain("Independent reviewer confirmed the primary verdicts.");
     expect(a.evidenceProvenance).toEqual([{ id: "e1", claimed: "human", established: "unestablished" }]);
     const b = run([crit("m1", true)], { m1: "pass" }, [], true);
     expect(b.observations).toHaveLength(1);
-    expect(b.limitations.some((l) => l.includes("No independent verification"))).toBe(false);
+    expect(b.limitations.some((l: string) => l.includes("No independent verification"))).toBe(false);
     expect(b.primaryModel.canonicalId).toBe("fake/p");
     expect(b.reviewerModel.canonicalId).toBe("fake/r");
   });
