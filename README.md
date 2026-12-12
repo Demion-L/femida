@@ -1,46 +1,46 @@
 # FEMIDA
 
-FEMIDA независимо оценивает **намерения и фактические результаты** автономных агентов по критериям человека и доказательствам.
-Вопрос: «Соответствует ли заявленный результат требованиям и чем это подтверждается?». FEMIDA не управляет исполнителем, не правит
-его результат, не меняет критерии и не считает отчёт агента доказательством.
+FEMIDA independently evaluates the **intent and the actual results** of autonomous agents against human-defined criteria and evidence.
+The question it answers: "Does the claimed result meet the requirements, and what supports that?". FEMIDA does not manage the executor,
+does not fix its result, does not change the criteria, and does not treat the agent's own report as evidence.
 
-Первый сценарий: очистка и агрегация таблицы заказов (CSV/JSON) — `orders_cleanup_v1` (семантика: [docs/adr/001](docs/adr/001-orders-cleanup-semantics.md)).
+First scenario: cleaning and aggregating an orders table (CSV/JSON) — `orders_cleanup_v1` (semantics: [docs/adr/001](docs/adr/001-orders-cleanup-semantics.md)).
 
-## Как это работает
+## How it works
 
-1. **Пакет оценки** (задача, ожидаемый результат, режим `pre_execution|post_execution`, критерии с категорией/обязательностью/применимостью, данные,
-   артефакты, утверждения агента, доказательства, ограничения). Хранится неизменяемо с id и sha256; правка = новая версия со ссылкой на прежнюю.
-2. **Независимый verifier** FEMIDA сам проверяет данные (6 проверок → `confirmed_ok | defect_found | insufficient_data | check_error`).
-   Исполняется только доверенный код FEMIDA, код из пакета не запускается. Деньги — точная целочисленная арифметика.
-3. **Primary Evaluator** (LLM №1) — вердикт по каждому применимому критерию; ответ проходит валидацию FEMIDA (сырой ответ и нормализация хранятся отдельно).
-4. **Independent Reviewer** (другая LLM) — ровно один проход: подтверждает или предлагает один пакет корректировок. Второго круга нет.
-5. **Финализатор** (политика `femida.finalization/1`, вне LLM): `pass | pass_with_concerns | fail | insufficient_evidence | unresolved_conflict`,
-   отдельно `intent_only / actual_result`, подтверждён ли фактический результат и в каком объёме; корректировки получают `applied/rejected` с причиной.
+1. **Evaluation package** (task, expected result, `pre_execution|post_execution` mode, criteria with category/required/applicability, data,
+   artifacts, agent claims, evidence, constraints). Stored immutably with an id and sha256; an edit creates a new version linked to the previous one.
+2. **Independent verifier** — FEMIDA checks the data itself (6 checks → `confirmed_ok | defect_found | insufficient_data | check_error`).
+   Only trusted FEMIDA code is executed; code from the package is never run. Money uses exact integer arithmetic.
+3. **Primary Evaluator** (LLM #1) — a verdict for each applicable criterion; the response is validated by FEMIDA (the raw response and its normalization are stored separately).
+4. **Independent Reviewer** (a different LLM) — exactly one pass: confirms, or proposes a single batch of corrections. There is no second round.
+5. **Finalizer** (policy `femida.finalization/1`, outside the LLMs): `pass | pass_with_concerns | fail | insufficient_evidence | unresolved_conflict`,
+   plus `intent_only / actual_result`, whether the actual result is confirmed and to what extent; corrections are marked `applied/rejected` with a reason.
 
-Заявленное клиентом происхождение доказательства **никогда** не считается установленным: `established` ставит только доверенный код FEMIDA.
+Evidence provenance declared by the client is **never** treated as established: only trusted FEMIDA code sets `established`.
 
-## Запуск
+## Running
 
-Требуется Node ≥ 24 и pnpm.
+Requires Node ≥ 24 and pnpm.
 
 ```bash
 pnpm install
-pnpm start                     # demo-режим на http://127.0.0.1:8787  (UI + API)
-pnpm check                     # typecheck + тесты + сборка
+pnpm start                     # demo mode at http://127.0.0.1:8787  (UI + API)
+pnpm check                     # typecheck + tests + build
 ```
 
-Конфигурация — переменные окружения, см. [.env.example](.env.example). Данные: SQLite `data/femida.db` (переживает перезапуск).
+Configuration is via environment variables, see [.env.example](.env.example). Data: SQLite `data/femida.db` (survives restarts).
 
-### Режимы
+### Modes
 | | demo | real |
 |---|---|---|
-| Оценщики | детерминированный rule-engine `demo:rule-primary-v1` / `demo:rule-reviewer-v1` — **не LLM**; судит только по наблюдениям verifier | реальные LLM: `FEMIDA_PRIMARY` / `FEMIDA_REVIEWER` = `provider:model` (anthropic, openai, ollama) |
-| Сеть/ключи | не нужны | ключи провайдеров в env |
-| Verifier, финализатор, хранение | реальные | реальные |
+| Evaluators | deterministic rule engine `demo:rule-primary-v1` / `demo:rule-reviewer-v1` — **not an LLM**; judges only from verifier observations | real LLMs: `FEMIDA_PRIMARY` / `FEMIDA_REVIEWER` = `provider:model` (anthropic, openai, ollama) |
+| Network/keys | not needed | provider keys in env |
+| Verifier, finalizer, storage | real | real |
 
-В real-режиме модели обязаны быть разными; два алиаса одной модели отклоняются (`reviewer_not_independent`).
+In real mode the models must differ; two aliases of the same model are rejected (`reviewer_not_independent`).
 
-### Три сценария (через UI: «Новый пакет» → образец → Запустить; или CLI)
+### Three scenarios (via the UI: "New package" → sample → Run; or the CLI)
 ```bash
 export FEMIDA_URL=http://127.0.0.1:8787
 for v in correct lossy insufficient; do   # good / buggy / insufficient
@@ -48,37 +48,37 @@ for v in correct lossy insufficient; do   # good / buggy / insufficient
   pnpm cli run "$(pnpm -s cli submit /tmp/$v.json)" --wait; echo "exit=$?"
 done
 ```
-Ожидаемо: `correct` → `pass` (exit 0, результат подтверждён); `lossy` → `fail` (потеряна запись A-3, exit 1);
-`insufficient` → `insufficient_evidence` (нет aggregates/rejected, exit 3). Также образцы `bad_totals`, `id_collapsed`, `dup_kept`, `invented`, `unreported_rejects`, `plan` (pre_execution).
-Коды выхода CLI: 0 pass/pass_with_concerns · 1 fail · 2 техническая ошибка · 3 insufficient_evidence/unresolved_conflict.
+Expected: `correct` → `pass` (exit 0, result confirmed); `lossy` → `fail` (record A-3 lost, exit 1);
+`insufficient` → `insufficient_evidence` (no aggregates/rejected rows, exit 3). Other samples: `bad_totals`, `id_collapsed`, `dup_kept`, `invented`, `unreported_rejects`, `plan` (pre_execution).
+CLI exit codes: 0 pass/pass_with_concerns · 1 fail · 2 technical error · 3 insufficient_evidence/unresolved_conflict.
 
-### API (кратко)
+### API (brief)
 `POST /api/packages` · `POST /api/packages/:id/revisions` · `POST /api/packages/:id/runs` (`Idempotency-Key`) · `GET /api/runs/:id` ·
-`GET /api/runs/:id/report[.md|.json]` · `GET /api/meta` · `GET /api/samples/:variant`. Клиент: `src/api/client.ts`, CLI: `src/cli.ts`.
-Техническая ошибка (`error.code`, статус `failed`) никогда не маскируется под вердикт.
+`GET /api/runs/:id/report[.md|.json]` · `GET /api/meta` · `GET /api/samples/:variant`. Client: `src/api/client.ts`, CLI: `src/cli.ts`.
+A technical error (`error.code`, status `failed`) is never disguised as a verdict.
 
-## Защита публичного запуска
-Токен `FEMIDA_API_TOKEN` (обязателен при не-loopback bind), лимит POST на IP, потолок параллельных/часовых запусков и числа пакетов,
-лимит тела запроса, CSP, редактирование ключей в ошибках/истории/отчётах.
+## Public deployment protection
+`FEMIDA_API_TOKEN` token (required for non-loopback bind), per-IP POST rate limit, caps on concurrent/hourly runs and package count,
+request body limit, CSP, redaction of keys in errors/history/reports.
 
-### Реальный прогон на двух моделях
-`FEMIDA_PRIMARY=anthropic:<модель> FEMIDA_REVIEWER=openai:<модель> scripts/real-two-model.sh` — поднимает сервер в real-режиме на свободном порту,
-гоняет `correct/lossy/insufficient` и сверяет коды выхода (0/1/3). Без ключей/моделей завершается кодом 2 до запуска; ничего не скачивает.
-Вызовы anthropic/openai тарифицируются провайдером. Прогон на одной модели или с demo-провайдером **не** является двухмодельной проверкой.
+### Real run with two models
+`FEMIDA_PRIMARY=anthropic:<model> FEMIDA_REVIEWER=openai:<model> scripts/real-two-model.sh` — starts the server in real mode on a free port,
+runs `correct/lossy/insufficient` and checks the exit codes (0/1/3). Without keys/models it exits with code 2 before running; it downloads nothing.
+Calls to anthropic/openai are billed by the provider. A run on a single model or with the demo provider is **not** a two-model check.
 
-## Известные ограничения
-- **Sandcovery** (необязательно): независимый запуск verifier в VM Sandcovery внутри Docker-контейнера с `--network none`; включается ключом `SANDCOVERY_API_KEY`. Без ключа или при отказе провайдера прогон с `environment: "sandcovery"` завершается `failed` / `environment_unavailable` (без отчёта, без отката на local); приложение и режим `local` работают как раньше. Ограничения изоляции — в [docs/sandcovery.md](docs/sandcovery.md).
-  `local` — дочерний процесс с лимитами и permission model Node, **не песочница**.
-- Единственный сценарий verifier — `orders_cleanup_v1`. Пакет без запроса verification не получает наблюдений FEMIDA: demo-оценщик вернёт `insufficient_evidence`, а положительный итог не станет подтверждением результата (`outcome.confirmed=false`).
-- Demo-оценщики не являются LLM; качество рассуждений real-режима зависит от выбранных моделей. Малые локальные модели дают слабые вердикты — финализатор не даёт им отменить найденный verifier дефект.
-- Слепой предварительный анализ Reviewer не реализован (не входит в MVP). Идентичность модели строится по алиасам/ответу провайдера; для `declared_only` независимость не доказана и помечается предупреждением.
-- Повтор `Idempotency-Key` с другим config возвращает 409 `idempotency_conflict`.
-- Не закрыто по итогам security-ревью: каждое чтение пакета перепроверяет контрольную сумму (дорого для пакетов ~20 МБ), `GET /api/runs` без пагинации, лимит запросов только для POST и в памяти, нет `trustProxy` (за обратным прокси все клиенты делят один лимит), `*_BASE_URL`/`OLLAMA_HOST` не валидируются (операторский ввод), в тексте ошибки провайдера до 300 символов ответа апстрима, URL в report.md не нейтрализуются. Для публичного деплоя нужен внешний слой (reverse proxy с лимитами).
-- Один процесс, SQLite; горизонтального масштабирования нет. Внешний деплой не выполнялся.
+## Known limitations
+- **Sandcovery** (optional): independent verifier execution in a Sandcovery VM inside a Docker container with `--network none`; enabled by the `SANDCOVERY_API_KEY` key. Without the key, or if the provider refuses, a run with `environment: "sandcovery"` ends as `failed` / `environment_unavailable` (no report, no fallback to local); the app and `local` mode work as before. Isolation limits are described in [docs/sandcovery.md](docs/sandcovery.md).
+  `local` is a child process with Node permission-model limits, **not a sandbox**.
+- The only verifier scenario is `orders_cleanup_v1`. A package without a verification request gets no FEMIDA observations: the demo evaluator returns `insufficient_evidence`, and a positive outcome does not count as confirmation of the result (`outcome.confirmed=false`).
+- Demo evaluators are not LLMs; the reasoning quality in real mode depends on the chosen models. Small local models give weak verdicts — the finalizer does not let them override a defect found by the verifier.
+- Blind preliminary analysis by the Reviewer is not implemented (out of MVP scope). Model identity is derived from aliases/provider response; independence is not proven for `declared_only` and is flagged with a warning.
+- Repeating an `Idempotency-Key` with a different config returns 409 `idempotency_conflict`.
+- Not closed after the security review: every package read re-verifies the checksum (expensive for ~20 MB packages), `GET /api/runs` has no pagination, rate limiting covers only POST and is in-memory, there is no `trustProxy` (behind a reverse proxy all clients share one limit), `*_BASE_URL`/`OLLAMA_HOST` are not validated (operator input), provider error text includes up to 300 characters of the upstream response, URLs in report.md are not neutralized. A public deployment needs an external layer (a reverse proxy with limits).
+- Single process, SQLite; no horizontal scaling. No external deployment has been performed.
 
-## Разработка
-`src/contracts` — единый источник контрактов · `src/core` — хранение, оркестрация, финализатор · `src/verifier` — независимая проверка ·
-`src/llm` — провайдеры, Primary, Reviewer · `src/api`, `src/ui`, `src/report` — HTTP, UI, отчёты · `src/demo` — demo-провайдер.
-Governance разработки — MONOLITH (`.monolith/`), не является зависимостью времени выполнения.
+## Development
+`src/contracts` — single source of contracts · `src/core` — storage, orchestration, finalizer · `src/verifier` — independent verification ·
+`src/llm` — providers, Primary, Reviewer · `src/api`, `src/ui`, `src/report` — HTTP, UI, reports · `src/demo` — demo provider.
+Development governance is MONOLITH (`.monolith/`); it is not a runtime dependency.
 
-Лицензия: MIT.
+License: MIT.
