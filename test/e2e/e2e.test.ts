@@ -203,3 +203,28 @@ describe("config", () => {
     expect(loadConfig({ FEMIDA_MODE: "real", FEMIDA_PRIMARY: "ollama:a", FEMIDA_REVIEWER: "ollama:b" }).mode).toBe("real");
   });
 });
+
+describe("security regressions", () => {
+  it("encoded API paths cannot bypass auth or rate limit", async () => {
+    const b = start({ FEMIDA_API_TOKEN: "tok-AAAAAAAAAAAA", FEMIDA_RATE_LIMIT_PER_MINUTE: "2" });
+    for (const url of ["/%61pi/packages", "/%2561pi/packages", "/api%2Fpackages", "/%61pi/runs"]) {
+      expect((await b.server.inject({ url })).statusCode, url).toBe(400);
+    }
+    expect((await b.server.inject({ method: "POST", url: "/%61pi/packages", payload: {} })).statusCode).toBe(400);
+    expect((await b.server.inject({ url: "/api/packages" })).statusCode).toBe(401);
+  });
+  it("run config is validated", async () => {
+    const b = start(); const id = await submit(b, getSampleOrdersPackageInput("correct"));
+    for (const config of [{}, { primary: { provider: "x" } }, { primary: { provider: "demo", model: "a b" }, reviewer: { provider: "demo", model: "c" } }]) {
+      const r = await b.server.inject({ method: "POST", url: `/api/packages/${id}/runs`, payload: { config } });
+      expect(r.statusCode).toBe(400);
+    }
+  });
+  it("pathological trailing zeros in an amount do not stall the verifier", async () => {
+    const b = start(); const input = getSampleOrdersPackageInput("correct") as any;
+    input.artifacts.find((a: any) => a.id === "cleaned").content += `Q-1,C9,1.${"0".repeat(200_000)}1,USD,\n`;
+    const t = Date.now(); const run = await runDemo(b, await submit(b, input));
+    expect(Date.now() - t).toBeLessThan(15_000);
+    expect(run.state).toBe("completed");
+  });
+});

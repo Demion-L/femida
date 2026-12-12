@@ -35,6 +35,13 @@ export interface Finalization {
 
 const isFemidaObs = (o: Observation): boolean => o.provenance.established === "femida_verifier";
 
+/** An observation that is true only because there was nothing to check (no shared ids / no unusable rows) confirms nothing. */
+function isVacuous(o: Observation): boolean {
+  if (o.details.vacuous === true) return true;
+  return o.check === "rejected_rows_reported" && o.details.expectedRejected === 0 && o.details.reportedRows === 0;
+}
+const isConfirming = (o: Observation): boolean => isFemidaObs(o) && o.status === "confirmed_ok" && !isVacuous(o);
+
 function relevantObs(c: Criterion, byId: Map<string, Observation>, cited: string[]): Observation[] {
   const linked = (c.linkedChecks ?? []).map((k) => byId.get(`obs:${k}`));
   const citedObs = cited.map((r) => byId.get(r));
@@ -67,6 +74,9 @@ export function finalize(i: FinalizeInput): Finalization {
     if (a.proposedConclusion === "pass" && a.proposedConclusion !== base.conclusion) {
       const strong = a.evidenceRefs.filter((r) => byId.has(r) || pkg.content.evidence.some((e) => e.id === r) || pkg.content.artifacts.some((x) => x.id === r));
       if (strong.length === 0) { rej("an upgrade to pass needs at least one evidence/artifact/observation reference; the reviewer's role alone is not evidence"); continue; }
+      if ((base.conclusion === "fail" || base.conclusion === "conflict") && !a.evidenceRefs.some((r) => { const o = byId.get(r); return !!o && isConfirming(o); })) {
+        rej(`overturning a primary ${base.conclusion} needs a non-vacuous confirmed_ok observation established by FEMIDA; client-supplied evidence alone cannot do it`); continue;
+      }
       if (relevantObs(c, byId, a.evidenceRefs).some((o) => o.status === "defect_found")) {
         rej("an upgrade to pass contradicts an independent defect observation relevant to this criterion"); continue;
       }
@@ -114,7 +124,7 @@ export function finalize(i: FinalizeInput): Finalization {
         refs = [...new Set([...refs, ...defects.map((d) => d.id)])];
       }
       if (conclusion === "pass" && c.category === "Verified Outcome") {
-        const allowed = obs.filter((o) => isFemidaObs(o) && o.status === "confirmed_ok" && refs.includes(o.id) && (!c.linkedChecks || c.linkedChecks.includes(o.check)));
+        const allowed = obs.filter((o) => isConfirming(o) && refs.includes(o.id) && (!c.linkedChecks || c.linkedChecks.includes(o.check)));
         if (allowed.length === 0) force("insufficient_evidence", "Verified Outcome needs a relevant confirmed_ok observation established by FEMIDA and cited by the verdict", ["independent confirmation of the actual outcome"]);
       }
     }
@@ -142,25 +152,33 @@ export function finalize(i: FinalizeInput): Finalization {
     }
   }
   if (i.verifier?.cleanup && !i.verifier.cleanup.succeeded) concerns.push(`Verifier environment cleanup failed: ${i.verifier.cleanup.detail}`);
-  const orphanDefect = observations.some((o) => o.status === "defect_found" && concerns.some((x) => x.startsWith(`Independent defect ${o.id} is not tied`)));
-  const otherNonPass = criteria.some((c) => c.applicable && c.mandatory && c.finalConclusion === "pass" && c.adjustedByReviewer);
+  const defects = observations.filter((o) => o.status === "defect_found");
+  const bearsOnMandatory = (o: Observation): boolean => pkg.content.criteria.some((c) => c.applicable && c.mandatory && (c.linkedChecks ?? []).includes(o.check));
+  const bearsOnAny = (o: Observation): boolean => pkg.content.criteria.some((c) => c.applicable && (c.linkedChecks ?? []).includes(o.check));
+  // a defect tied to no applicable criterion cannot be dismissed: it bears on every mandatory criterion
+  const unlinkedDefects = defects.filter((o) => !bearsOnAny(o));
+  const optionalOnlyDefects = defects.filter((o) => bearsOnAny(o) && !bearsOnMandatory(o));
 
   let overall: FinalReport["overall"];
   let basis: string;
   if (mand.length === 0) { overall = "insufficient_evidence"; basis = "No mandatory applicable criteria exist, so no pass can be established."; }
+  else if (unlinkedDefects.length > 0 && !mand.some((c) => c.finalConclusion === "fail")) {
+    overall = "fail"; basis = `Independent defect(s) ${unlinkedDefects.map((o) => o.id).join(", ")} are not tied to any applicable criterion and cannot be dismissed; they bear on all mandatory criteria.`;
+  }
   else if (mand.some((c) => c.finalConclusion === "fail")) { overall = "fail"; basis = `Mandatory criteria failed: ${ids("fail")}. A mandatory failure excludes any positive outcome.`; }
   else if (mand.some((c) => c.finalConclusion === "conflict")) { overall = "unresolved_conflict"; basis = `Mandatory criteria remain in unresolved conflict: ${ids("conflict")}.`; }
   else if (mand.some((c) => c.finalConclusion === "insufficient_evidence")) { overall = "insufficient_evidence"; basis = `Mandatory criteria lack sufficient evidence: ${ids("insufficient_evidence")}. Success is not confirmed.`; }
-  else if (concerns.length > 0 || orphanDefect || otherNonPass) { overall = "pass_with_concerns"; basis = `All ${mand.length} mandatory applicable criteria passed, with ${concerns.length} concern(s) that remain visible.`; }
+  else if (concerns.length > 0) { overall = "pass_with_concerns"; basis = `All ${mand.length} mandatory applicable criteria passed, with ${concerns.length} concern(s) that remain visible.`; }
   else { overall = "pass"; basis = `All ${mand.length} mandatory applicable criteria passed with no concerns.`; }
 
   // 4. subject kind and outcome confirmation
   const subjectKind: FinalReport["subjectKind"] = pkg.content.mode === "pre_execution" ? "intent_only" : "actual_result";
-  const okChecks = observations.filter((o) => isFemidaObs(o) && o.status === "confirmed_ok");
+  const okChecks = observations.filter(isConfirming);
   const positive = overall === "pass" || overall === "pass_with_concerns";
-  const confirmed = subjectKind === "actual_result" && positive && okChecks.length > 0;
+  const confirmed = subjectKind === "actual_result" && positive && okChecks.length > 0 && defects.length === 0 && !observations.some((o) => o.status === "check_error");
   const notCovered: string[] = [];
-  for (const o of observations.filter((o) => o.status !== "confirmed_ok")) notCovered.push(`${o.check}: ${o.status}`);
+  for (const o of observations.filter((o) => !isConfirming(o))) notCovered.push(`${o.check}: ${o.status === "confirmed_ok" ? "confirmed_ok but vacuous (nothing to check)" : o.status}`);
+  if (optionalOnlyDefects.length) concerns.push(`Independent defect(s) ${optionalOnlyDefects.map((o) => o.id).join(", ")} bear only on optional criteria; the outcome is not confirmed.`);
   for (const c of criteria.filter((c) => c.applicable && c.finalConclusion === "pass")) {
     if (!c.evidenceRefs.some((r) => byId.get(r)?.provenance.established === "femida_verifier")) notCovered.push(`criterion ${c.criterionId}: passed without any FEMIDA-established observation (relies on provided material only)`);
   }

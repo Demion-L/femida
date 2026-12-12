@@ -18,10 +18,10 @@ export interface AliasRule {
 
 const ALIAS_RULES: AliasRule[] = [
   // claude-sonnet-4-5, claude-sonnet-4-5-20250929, claude-sonnet-4-5-latest, claude-opus-4-1-20250805 ...
-  { pattern: /^claude-(opus|sonnet|haiku)-(\d+(?:[-.]\d+)?)(?:-\d{8})?(?:-latest)?$/,
+  { pattern: /^claude-(opus|sonnet|haiku)-(\d+(?:[-.]\d{1,2})?)(?:-\d{8})?(?:-latest)?$/,
     canonical: (m) => `claude-${m[1]}-${m[2]!.replace(".", "-")}`, family: "claude" },
   // claude-3-5-sonnet-20241022, claude-3-5-sonnet-latest, claude-3-opus-latest
-  { pattern: /^claude-(\d+(?:[-.]\d+)?)-(opus|sonnet|haiku)(?:-\d{8})?(?:-latest)?$/,
+  { pattern: /^claude-(\d+(?:[-.]\d{1,2})?)-(opus|sonnet|haiku)(?:-\d{8})?(?:-latest)?$/,
     canonical: (m) => `claude-${m[1]!.replace(".", "-")}-${m[2]}`, family: "claude" },
   // gpt-4o, gpt-4o-2024-08-06, gpt-4.1-mini-2025-04-14, gpt-5-latest
   { pattern: /^(gpt-[a-z0-9.]+(?:-(?:mini|nano|turbo|pro))?)(?:-\d{4}-\d{2}-\d{2})?(?:-latest)?$/,

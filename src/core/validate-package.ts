@@ -12,6 +12,7 @@ function dupes<T>(items: T[], idOf: (t: T) => string, base: string, label: strin
   const seen = new Map<string, number>();
   items.forEach((it, i) => {
     const id = idOf(it);
+    if (id.toLowerCase().startsWith("obs:")) out.push({ path: `${base}[${i}].id`, message: `${label} id "${id}" uses the reserved "obs:" prefix (verifier observations only)` });
     const first = seen.get(id);
     if (first !== undefined) out.push({ path: `${base}[${i}].id`, message: `duplicate ${label} id "${id}" (first at index ${first})` });
     else seen.set(id, i);

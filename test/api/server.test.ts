@@ -173,7 +173,7 @@ describe("meta, health, samples, static", () => {
     const r = await s.inject("/api/samples/good");
     expect(r.statusCode).toBe(200);
     expect(r.json().task).toBe("good");
-    expect((await s.inject("/api/samples/..%2Fx")).statusCode).toBe(404);
+    expect((await s.inject("/api/samples/..%2Fx")).statusCode).toBe(400);
     await s.close();
   });
   it("serves the UI index", async () => {

@@ -7,6 +7,7 @@ import {
   CATEGORIES, CHECK_IDS, CONTRACT_VERSION, FemidaError, PackageInputSchema, RUN_STATES,
   type FemidaApp, type RunConfig,
 } from "../contracts/index.js";
+import { z } from "zod";
 import { mapError, zodProblems } from "./errors.js";
 import { renderReportMarkdown } from "../report/markdown.js";
 
@@ -24,6 +25,8 @@ export interface ServerOptions {
   mode?: "demo" | "real";
 }
 
+const ModelRefStrict = z.object({ provider: z.string().regex(/^[a-z0-9_-]{1,32}$/), model: z.string().regex(/^[A-Za-z0-9._:\/@-]{1,100}$/) }).strict();
+const RunConfigStrict = z.object({ primary: ModelRefStrict, reviewer: ModelRefStrict }).strict();
 const BODY_LIMIT = 20 * 1024 * 1024;
 const SAMPLE_VARIANT = /^[A-Za-z0-9_-]{1,40}$/;
 
@@ -61,6 +64,14 @@ export function createServer(app: FemidaApp, opts: ServerOptions = {}): FastifyI
     if (!req.url.startsWith("/api/")) {
       reply.header("content-security-policy", "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     }
+  });
+
+  // Percent-encoded paths could address /api/* while evading prefix-based hooks (e.g. /%61pi/...). No legitimate route needs them.
+  server.addHook("onRequest", async (req, reply) => {
+    if ((req.url.split("?")[0] ?? "").includes("%")) {
+      return reply.status(400).send({ error: { code: "bad_request", message: "percent-encoded paths are not accepted", retryable: false } });
+    }
+    return;
   });
 
   // ── per-IP rate limit on mutating requests (public-deployment protection) ──
@@ -171,6 +182,13 @@ export function createServer(app: FemidaApp, opts: ServerOptions = {}): FastifyI
       if (!app.getPackage(req.params.id)) return notFound(reply, "package");
       const body = (req.body ?? {}) as { config?: RunConfig; idempotencyKey?: unknown };
       if (typeof body !== "object" || Array.isArray(body)) throw new FemidaError("package_invalid", "body must be an object");
+      if (body.config !== undefined) {
+        const c = RunConfigStrict.safeParse(body.config);
+        if (!c.success) return reply.status(400).send({ error: { code: "package_invalid", message: "invalid run config", retryable: false, problems: zodProblems(c.error) } });
+      }
+      if (body.idempotencyKey !== undefined && (typeof body.idempotencyKey !== "string" || body.idempotencyKey.length > 200)) {
+        return reply.status(400).send({ error: { code: "package_invalid", message: "idempotencyKey must be a string of at most 200 characters", retryable: false } });
+      }
       const hdr = req.headers["idempotency-key"];
       const headerKey = Array.isArray(hdr) ? hdr[0] : hdr;
       const bodyKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey : undefined;

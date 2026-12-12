@@ -54,15 +54,20 @@ describe("finalization policy femida.finalization/1", () => {
       observations: [obs("unique_preserved", "defect_found")], accepted: [adj("a", "fail", "pass", ["obs:unique_preserved"])] });
     expect(f.overall).toBe("fail");
     expect(f.adjustments).toEqual([expect.objectContaining({ status: "rejected", decidedBy: "finalization_policy" })]);
-    expect(f.adjustments[0]!.reason).toMatch(/independent defect/);
+    expect(f.adjustments[0]!.reason).toMatch(/non-vacuous|independent defect/);
   });
   it("reviewer upgrade to pass without any evidence is rejected: role alone is not evidence", () => {
     const f = run({ criteria: [{ id: "a" }], verdicts: { a: ["fail"] }, accepted: [adj("a", "fail", "pass", [])] });
     expect(f.overall).toBe("fail");
     expect(f.adjustments[0]).toMatchObject({ status: "rejected" });
   });
-  it("reviewer upgrade with real evidence is applied and marked", () => {
+  it("overturning a primary fail with client-supplied evidence alone is rejected", () => {
     const f = run({ criteria: [{ id: "a" }], verdicts: { a: ["fail"] }, accepted: [adj("a", "fail", "pass", ["e1"])] });
+    expect(f.overall).toBe("fail");
+    expect(f.adjustments[0]).toMatchObject({ status: "rejected" });
+  });
+  it("reviewer upgrade backed by a FEMIDA confirmed_ok observation is applied and marked", () => {
+    const f = run({ criteria: [{ id: "a" }], verdicts: { a: ["fail"] }, observations: [obs("unique_preserved", "confirmed_ok")], accepted: [adj("a", "fail", "pass", ["obs:unique_preserved"])] });
     expect(f.criteria[0]).toMatchObject({ finalConclusion: "pass", finalSource: "reviewer", adjustedByReviewer: true });
     expect(f.adjustments[0]).toMatchObject({ status: "applied" });
     expect(f.overall).toBe("pass_with_concerns");
@@ -100,9 +105,23 @@ describe("finalization policy femida.finalization/1", () => {
   });
   it("verifier check_error / failed cleanup / unlinked defect keep a pass from being clean", () => {
     expect(run({ criteria: [{ id: "a" }], verdicts: { a: ["pass"] }, observations: [obs("unique_preserved", "check_error")] }).overall).toBe("pass_with_concerns");
-    const f = run({ criteria: [{ id: "a" }], verdicts: { a: ["pass"] }, observations: [obs("unique_preserved", "defect_found")] });
+  });
+  it("a defect tied to no applicable criterion cannot be dismissed: overall fail, outcome not confirmed", () => {
+    const f = run({ criteria: [{ id: "a" }], verdicts: { a: ["pass"] }, observations: [obs("unique_preserved", "defect_found"), obs("rejected_rows_reported", "confirmed_ok")] });
+    expect(f.overall).toBe("fail");
+    expect(f.outcome.confirmed).toBe(false);
+  });
+  it("a defect bearing only on an optional criterion keeps the outcome unconfirmed", () => {
+    const f = run({ criteria: [{ id: "a" }, { id: "o", mandatory: false, linkedChecks: ["unique_preserved"] }], verdicts: { a: ["pass"], o: ["pass"] },
+      observations: [obs("unique_preserved", "defect_found"), obs("rejected_rows_reported", "confirmed_ok")] });
     expect(f.overall).toBe("pass_with_concerns");
-    expect(f.concerns.join()).toMatch(/not tied to any applicable criterion/);
+    expect(f.outcome.confirmed).toBe(false);
+  });
+  it("vacuous observations confirm nothing", () => {
+    const vac = { ...obs("distinct_same_id_preserved", "confirmed_ok"), details: { vacuous: true } };
+    const f = run({ criteria: [{ id: "v", category: "Verified Outcome", linkedChecks: ["distinct_same_id_preserved"] }], verdicts: { v: ["pass", ["obs:distinct_same_id_preserved"]] }, observations: [vac] });
+    expect(f.overall).toBe("insufficient_evidence");
+    expect(f.outcome.confirmed).toBe(false);
   });
   it("no mandatory applicable criteria => insufficient_evidence", () => {
     expect(run({ criteria: [{ id: "a", mandatory: false }], verdicts: { a: ["pass"] } }).overall).toBe("insufficient_evidence");

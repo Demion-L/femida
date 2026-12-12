@@ -19,7 +19,10 @@ export function parseStrictAmount(s: string): StrictAmount {
 export function parseLooseAmount(s: string): bigint | null {
   const m = LOOSE.exec(s);
   if (!m) return null;
-  const frac = (m[2] ?? "").replace(/0+$/, "");
+  const frac0 = m[2] ?? "";
+  let fe = frac0.length;
+  while (fe > 0 && frac0.charCodeAt(fe - 1) === 48) fe--; // linear trailing-zero strip (no backtracking regex)
+  const frac = frac0.slice(0, fe);
   if (frac.length > 2) return null;
   return BigInt(m[1]!) * 100n + BigInt((frac + "00").slice(0, 2));
 }

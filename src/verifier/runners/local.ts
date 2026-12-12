@@ -70,7 +70,7 @@ export function runNode(args: string[], stdin: string, cwd: string, timeoutMs: n
     const done = (fn: () => void) => { if (!settled) { settled = true; clearTimeout(timer); fn(); } };
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
-      done(() => reject(new FemidaError("verifier_failed", `local runner: timed out after ${timeoutMs}ms`, true)));
+      done(() => reject(new FemidaError("verifier_failed", `local runner: timed out after ${timeoutMs}ms`, false)));
     }, timeoutMs);
     child.stdout.on("data", (c: Buffer) => {
       outBytes += c.length;
@@ -86,7 +86,7 @@ export function runNode(args: string[], stdin: string, cwd: string, timeoutMs: n
     child.on("close", (code, signal) => {
       done(() => {
         if (code === 0) resolve(Buffer.concat(out).toString("utf8"));
-        else reject(new FemidaError("verifier_failed", `local runner: child exited code=${code} signal=${signal}: ${Buffer.concat(err).toString("utf8").slice(0, 1000)}`));
+        else { if (process.env.FEMIDA_DEBUG) console.error("verifier child stderr:", Buffer.concat(err).toString("utf8").slice(0, 1000)); reject(new FemidaError("verifier_failed", `local runner: child exited code=${code} signal=${signal} (details withheld; see server log)`)); }
       });
     });
     child.stdin.on("error", () => undefined);
