@@ -37,4 +37,6 @@ export interface LlmDeps {
   /** Extra technical attempts after the first (default 2, hard max 2). */
   maxExtraAttempts?: number;
   signal?: AbortSignal;
+  /** Injectable wait between technical attempts (tests). */
+  sleep?: (ms: number) => Promise<void>;
 }

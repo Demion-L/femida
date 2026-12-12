@@ -89,14 +89,16 @@ describe("ollama provider", () => {
 
 describe("error mapping", () => {
   const reg = (url: string) => createProviderRegistry({ OPENAI_API_KEY: "k", OPENAI_BASE_URL: url }).get("openai");
-  it("5xx and 429 are retryable provider_unavailable", async () => {
-    for (const status of [500, 503, 429]) {
+  it("5xx and 408 are retryable; 429 only with a short recommended delay (Retry-After)", async () => {
+    for (const status of [500, 503, 408]) {
       const m = await mock(() => ({ status, body: { error: "x" } }));
       const e = await reg(m.url).complete(args).catch((x) => x);
       expect(e).toBeInstanceOf(FemidaError);
       expect(e).toMatchObject({ code: "provider_unavailable", retryable: true });
       await new Promise((r) => server!.close(r)); server = undefined;
     }
+    const noHint = await mock(() => ({ status: 429, body: { error: "x" } }));
+    expect(await reg(noHint.url).complete(args).catch((x) => x)).toMatchObject({ code: "provider_unavailable", retryable: false });
   });
   it("401 => provider_auth_missing, 400 => non-retryable", async () => {
     const m = await mock((s) => ({ status: s.body.model === "bad" ? 400 : 401 }));
@@ -143,13 +145,13 @@ describe("google provider (stubbed server; not a live call)", () => {
     expect(b.contents[0].parts[0].text).toContain("SYS");
     expect(b.contents[0].parts[0].text).toContain("USR");
   });
-  it("missing key / bad model id => no request; 429 retryable; blocked prompt not retryable", async () => {
+  it("missing key / bad model id => no request; 429 without delay hint not retryable; blocked prompt not retryable", async () => {
     const m = await mock(() => ({ status: 429, body: { error: { message: "quota" } } }));
     await expect(createProviderRegistry({ GOOGLE_BASE_URL: m.url }).get("google").complete(args)).rejects.toMatchObject({ code: "provider_auth_missing" });
     const p = createProviderRegistry({ GEMINI_API_KEY: "k", GOOGLE_BASE_URL: m.url }).get("google");
     await expect(p.complete({ ...args, model: "../x" })).rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
     expect(m.seen).toHaveLength(0);
-    await expect(p.complete(args)).rejects.toMatchObject({ code: "provider_unavailable", retryable: true });
+    await expect(p.complete(args)).rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
   });
   it("response without candidates is a technical error, not text", async () => {
     const m = await mock(() => ({ body: { promptFeedback: { blockReason: "SAFETY" } } }));

@@ -15,17 +15,19 @@ Canonical ids differ (`google:gemma-4-26b-a4b-it` vs `nvidia:private/nvidia/nemo
 ## Results
 | Scenario | Expected | Outcome |
 |---|---|---|
-| correct | pass | **pass** (completed, result confirmed). Primary: 6/6 criteria `pass`; Reviewer: `confirm`, no adjustments proposed (0 accepted / 0 rejected). Primary took 2 provider attempts (first got HTTP 429, second succeeded). |
-| lossy | fail | **not evaluated** — technical failure at `primary_evaluating`: Google HTTP 429 (free-tier quota exceeded). No verdict exists. |
-| insufficient | insufficient_evidence | **not evaluated** — same technical failure (HTTP 429). No verdict exists. |
+| correct | pass | **pass** (completed, result confirmed). Primary: 6/6 criteria `pass`; Reviewer: `confirm`, no adjustments proposed (0 accepted / 0 rejected). Primary took 2 provider attempts (the first got HTTP 503, the second succeeded; `calls.json`). |
+| lossy | fail | **not evaluated** — technical failure at `primary_evaluating`: Google HTTP 429/503 (see breakdown below). No verdict exists. |
+| insufficient | insufficient_evidence | **not evaluated** — same technical failure (Google HTTP 429/503). No verdict exists. |
 
 A later single attempt for `lossy` and `insufficient` (after ~4 min) failed the same way (HTTP 429 and HTTP 503 "model is currently experiencing high demand").
 I stopped there: no further retries, no paid tier, no model switching. The failed runs are kept as evidence; a technical failure is not a verdict.
 
 Durations / usage (correct): Primary 71.9 s, 3497 input / 3308 output tokens (output includes thinking tokens if reported); Reviewer 10.3 s, 4083 input / 1572 output tokens;
-run total ≈ 83.5 s wall. Failed scenarios: no usage (calls rejected within ~0.1–1 s; ~19 rejected calls per scenario because FEMIDA's bounded technical retries fire in quick succession).
+run total ≈ 83.5 s wall. Failed scenarios: no usage (calls rejected within ~0.1–1 s). Each failed scenario made **9** rejected HTTP calls per run (3 provider-level attempts × 3 stage-level attempts, retries multiplied), i.e. **18 per scenario over the two runs**; per `calls.json` the rejected calls were: first run lossy 5×503 + 4×429, insufficient 9×429, correct 1×503 (then success); second run lossy 5×503 + 4×429, insufficient 8×429 + 1×503.
 
 ## What this does and does not show
 - Shown: one real Google→NVIDIA cycle completed end to end on the `correct` sample (verifier → Primary → single Reviewer → deterministic finalizer) with the verdict matching expectation.
 - Not shown: behaviour on `lossy` / `insufficient`; any Reviewer adjustment behaviour (none occurred); reliability or calibration of either model. n = 1.
-- The 429 detail is truncated to 300 characters by the existing error mapping, so which quota (RPM/TPM/RPD) was exceeded is not recorded.
+- (Superseded by the retry-budget fix, see `docs/retry-budget.md`: later runs record quota details.) The 429 detail was truncated to 300 characters by the existing error mapping, so which quota (RPM/TPM/RPD) was exceeded is not recorded.
+
+> Correction (2026-12-12, by `calls.json`): an earlier summary said the first failure on `correct` was HTTP 429 and that there were ~19 rejected calls per scenario; the raw data show HTTP 503 and 9 per run (18 per scenario over two runs). Raw result files were not modified.
