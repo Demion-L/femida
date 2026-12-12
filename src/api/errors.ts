@@ -14,6 +14,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   reviewer_not_independent: 409,
   review_already_done: 409,
   cleanup_failed: 500,
+  rate_limited: 429,
   internal: 500,
 };
 

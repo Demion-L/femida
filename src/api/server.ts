@@ -18,6 +18,10 @@ export interface ServerOptions {
   /** Override for tests; defaults to lazily importing ../verifier/fixtures/index.js. */
   loadSamples?: () => Promise<{ getSampleOrdersPackageInput(variant: string): unknown }>;
   logger?: boolean;
+  /** Max mutating (POST) API requests per client IP per minute. 0/undefined = unlimited. */
+  rateLimitPerMinute?: number;
+  /** Informational: "demo" (rule-based evaluators, not LLMs) or "real". Shown in /api/meta. */
+  mode?: "demo" | "real";
 }
 
 const BODY_LIMIT = 20 * 1024 * 1024;
@@ -58,6 +62,24 @@ export function createServer(app: FemidaApp, opts: ServerOptions = {}): FastifyI
       reply.header("content-security-policy", "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     }
   });
+
+  // ── per-IP rate limit on mutating requests (public-deployment protection) ──
+  if (opts.rateLimitPerMinute && opts.rateLimitPerMinute > 0) {
+    const limit = opts.rateLimitPerMinute;
+    const hits = new Map<string, { start: number; n: number }>();
+    server.addHook("onRequest", async (req, reply) => {
+      if (req.method !== "POST" || !req.url.startsWith("/api/")) return;
+      const now = Date.now();
+      if (hits.size > 10_000) for (const [k, v] of hits) if (now - v.start > 60_000) hits.delete(k);
+      const h = hits.get(req.ip);
+      if (!h || now - h.start >= 60_000) { hits.set(req.ip, { start: now, n: 1 }); return; }
+      if (++h.n > limit) {
+        reply.header("retry-after", String(Math.max(1, Math.ceil((60_000 - (now - h.start)) / 1000))));
+        return reply.status(429).send({ error: { code: "rate_limited", message: `more than ${limit} write requests per minute from this client`, retryable: true } });
+      }
+      return;
+    });
+  }
 
   // ── optional bearer auth ──
   if (opts.apiToken) {
@@ -105,6 +127,8 @@ export function createServer(app: FemidaApp, opts: ServerOptions = {}): FastifyI
     claimedOrigins: ["agent_report", "human", "third_party", "tool_output", "unspecified"],
     authRequired: Boolean(opts.apiToken),
     defaultModels: opts.defaultModels ?? null,
+    mode: opts.mode ?? null,
+    modeNote: opts.mode === "demo" ? "DEMO: evaluators are deterministic rule engines, not LLMs" : null,
   }));
 
   server.get<{ Params: { variant: string } }>("/api/samples/:variant", async (req, reply) => {

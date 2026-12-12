@@ -1,7 +1,7 @@
 import { PackageInputSchema } from "../../contracts/index.js";
 import type { PackageInput } from "../../contracts/index.js";
 
-export type SampleVariant = "correct" | "lossy" | "dup_kept" | "id_collapsed" | "bad_totals" | "unreported_rejects" | "invented";
+export type SampleVariant = "correct" | "lossy" | "dup_kept" | "id_collapsed" | "bad_totals" | "unreported_rejects" | "invented" | "insufficient" | "plan";
 
 /**
  * Source: 13 data rows. Distinct usable records (E) = rows 1,2,3,5,6,7,11,12 (8).
@@ -58,7 +58,30 @@ export function getSampleOrdersPackageInput(variant: SampleVariant = "correct"):
     default: break;
   }
   const good = variant === "correct";
-  return PackageInputSchema.parse({
+  const pkg = buildSample(variant, good, cleaned, aggregates, rejected);
+  if (variant === "insufficient") {
+    // Required artifacts are withheld: no aggregates and no rejected-rows report. FEMIDA must not confirm success.
+    return PackageInputSchema.parse({
+      ...pkg,
+      subject: "The agent reports it cleaned 13 rows into 8 distinct orders, rejected 3 rows and produced exact aggregates, but supplied only the cleaned table.",
+      artifacts: pkg.artifacts.filter((a) => a.id === "src" || a.id === "cleaned"),
+      verification: { scenario: "orders_cleanup_v1", sourceArtifactId: "src", cleanedArtifactId: "cleaned", environment: "local" },
+    });
+  }
+  if (variant === "plan") {
+    // pre_execution: only a plan exists; nothing was executed and no outcome can be confirmed.
+    const { verification: _v, ...rest } = pkg;
+    return PackageInputSchema.parse({
+      ...rest, mode: "pre_execution",
+      subject: "Plan: parse the CSV, drop exact duplicates, reject rows with empty customer / bad amount / bad currency, keep distinct records that share an order_id, aggregate per (customer, currency) with exact decimal arithmetic, write a rejected-rows report.",
+      artifacts: pkg.artifacts.filter((a) => a.id === "src"), claims: [], evidence: [],
+    });
+  }
+  return PackageInputSchema.parse(pkg);
+}
+
+function buildSample(variant: SampleVariant, good: boolean, cleaned: string, aggregates: string, rejected: string) {
+  return ({
     task: "Clean the orders table: drop exact duplicates, reject unusable rows, keep distinct records that share an order_id, and aggregate per customer and currency.",
     expectedOutcome: "A cleaned table with exactly one copy of each distinct usable order, a rejected-rows report, and exact per-(customer, currency) order counts and totals.",
     mode: "post_execution",
@@ -89,5 +112,5 @@ export function getSampleOrdersPackageInput(variant: SampleVariant = "correct"):
     ],
     limitations: ["Sample fixture for FEMIDA demos and tests."],
     verification: { scenario: "orders_cleanup_v1", sourceArtifactId: "src", cleanedArtifactId: "cleaned", aggregatesArtifactId: "agg", rejectedArtifactId: "rej", environment: "local" },
-  });
+  }) as PackageInput;
 }
