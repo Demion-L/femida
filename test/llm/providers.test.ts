@@ -118,3 +118,42 @@ describe("error mapping", () => {
     expect(() => createProviderRegistry({}).get("nope")).toThrowError(/unknown provider/);
   });
 });
+
+describe("google provider (stubbed server; not a live call)", () => {
+  const ok = { modelVersion: "gemini-x-001", candidates: [{ content: { parts: [{ text: "thinking", thought: true }, { text: "{\"a\":1}" }] } }], usageMetadata: { promptTokenCount: 7, candidatesTokenCount: 3, thoughtsTokenCount: 2 } };
+  it("gemini: systemInstruction + JSON mode, key in header only, thought parts dropped, usage mapped", async () => {
+    const m = await mock(() => ({ body: ok }));
+    const p = createProviderRegistry({ GEMINI_API_KEY: "gk-secret-1", GOOGLE_BASE_URL: m.url + "/v1beta" }).get("google");
+    const r = await p.complete({ ...args, model: "gemini-x", jsonSchema: { type: "object" } });
+    expect(r).toMatchObject({ text: '{"a":1}', reportedModel: "gemini-x-001", usage: { inputTokens: 7, outputTokens: 5 } });
+    const s = m.seen[0]!;
+    expect(s.url).toBe("/v1beta/models/gemini-x:generateContent");
+    expect(s.url).not.toContain("gk-secret-1");
+    expect(s.headers["x-goog-api-key"]).toBe("gk-secret-1");
+    expect(s.body.systemInstruction.parts[0].text).toContain("SYS");
+    expect(s.body.generationConfig).toMatchObject({ temperature: 0, responseMimeType: "application/json" });
+  });
+  it("gemma: no systemInstruction and no JSON mode assumed; system text goes into the user turn", async () => {
+    const m = await mock(() => ({ body: ok }));
+    const p = createProviderRegistry({ GOOGLE_API_KEY: "gk", GOOGLE_BASE_URL: m.url }).get("google");
+    await p.complete({ ...args, model: "gemma-x-it", jsonSchema: { type: "object" } });
+    const b = m.seen[0]!.body;
+    expect(b.systemInstruction).toBeUndefined();
+    expect(b.generationConfig.responseMimeType).toBeUndefined();
+    expect(b.contents[0].parts[0].text).toContain("SYS");
+    expect(b.contents[0].parts[0].text).toContain("USR");
+  });
+  it("missing key / bad model id => no request; 429 retryable; blocked prompt not retryable", async () => {
+    const m = await mock(() => ({ status: 429, body: { error: { message: "quota" } } }));
+    await expect(createProviderRegistry({ GOOGLE_BASE_URL: m.url }).get("google").complete(args)).rejects.toMatchObject({ code: "provider_auth_missing" });
+    const p = createProviderRegistry({ GEMINI_API_KEY: "k", GOOGLE_BASE_URL: m.url }).get("google");
+    await expect(p.complete({ ...args, model: "../x" })).rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
+    expect(m.seen).toHaveLength(0);
+    await expect(p.complete(args)).rejects.toMatchObject({ code: "provider_unavailable", retryable: true });
+  });
+  it("response without candidates is a technical error, not text", async () => {
+    const m = await mock(() => ({ body: { promptFeedback: { blockReason: "SAFETY" } } }));
+    const p = createProviderRegistry({ GEMINI_API_KEY: "k", GOOGLE_BASE_URL: m.url }).get("google");
+    await expect(p.complete(args)).rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
+  });
+});

@@ -34,7 +34,7 @@ Configuration is via environment variables, see [.env.example](.env.example). Da
 ### Modes
 | | demo | real |
 |---|---|---|
-| Evaluators | deterministic rule engine `demo:rule-primary-v1` / `demo:rule-reviewer-v1` — **not an LLM**; judges only from verifier observations | real LLMs: `FEMIDA_PRIMARY` / `FEMIDA_REVIEWER` = `provider:model` (anthropic, openai, ollama) |
+| Evaluators | deterministic rule engine `demo:rule-primary-v1` / `demo:rule-reviewer-v1` — **not an LLM**; judges only from verifier observations | real LLMs: `FEMIDA_PRIMARY` / `FEMIDA_REVIEWER` = `provider:model` (anthropic, openai, google, ollama) |
 | Network/keys | not needed | provider keys in env |
 | Verifier, finalizer, storage | real | real |
 
@@ -64,7 +64,7 @@ request body limit, CSP, redaction of keys in errors/history/reports.
 ### Real run with two models
 `FEMIDA_PRIMARY=anthropic:<model> FEMIDA_REVIEWER=openai:<model> scripts/real-two-model.sh` — starts the server in real mode on a free port,
 runs `correct/lossy/insufficient` and checks the exit codes (0/1/3). Without keys/models it exits with code 2 before running; it downloads nothing.
-Calls to anthropic/openai are billed by the provider. A run on a single model or with the demo provider is **not** a two-model check.
+Calls to anthropic/openai are billed by the provider; `google:<model>` (Gemini API, `GEMINI_API_KEY`/`GOOGLE_API_KEY`) can run on the free tier, subject to its rate limits. A run on a single model or with the demo provider is **not** a two-model check.
 
 ## Known limitations
 - **Sandcovery** (optional): independent verifier execution in a Sandcovery VM inside a Docker container with `--network none`; enabled by the `SANDCOVERY_API_KEY` key. Without the key, or if the provider refuses, a run with `environment: "sandcovery"` ends as `failed` / `environment_unavailable` (no report, no fallback to local); the app and `local` mode work as before. Isolation limits are described in [docs/sandcovery.md](docs/sandcovery.md).

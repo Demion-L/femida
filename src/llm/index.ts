@@ -3,6 +3,7 @@ export { createReviewer } from "./reviewer.js";
 export { createProviderRegistry, staticRegistry } from "./providers/registry.js";
 export { createAnthropicProvider } from "./providers/anthropic.js";
 export { createOpenAiProvider } from "./providers/openai.js";
+export { createGoogleProvider } from "./providers/google.js";
 export { createOllamaProvider } from "./providers/ollama.js";
 export { FakeProvider } from "./fake.js";
 export { checkIndependence, assertIndependent, declaredIdentity, registerAlias, registerFamily } from "./identity.js";

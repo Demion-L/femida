@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Reproducible Primary+Reviewer run on TWO DIFFERENT REAL models. Reads keys from the environment; never prints them.
 #   FEMIDA_PRIMARY=anthropic:<model> FEMIDA_REVIEWER=openai:<model> scripts/real-two-model.sh
+#   (google:<model> uses GEMINI_API_KEY/GOOGLE_API_KEY; free tier has hard rate limits, there is no billing path here.)
 #   (ollama:<model> works too; it must be already pulled — this script downloads nothing and spends nothing by itself,
 #    but anthropic/openai calls are billed by those providers.)
 # Exit: 0 all three scenarios gave the expected verdict; 1 a verdict differed; 2 preconditions not met (nothing was run).
@@ -15,6 +16,10 @@ check() { # provider:model
   case "$prov" in
     anthropic) [ -n "${ANTHROPIC_API_KEY:-}" ] || die "ANTHROPIC_API_KEY is not set (needed for $1)";;
     openai)    [ -n "${OPENAI_API_KEY:-}" ] || die "OPENAI_API_KEY is not set (needed for $1)";;
+    google)    local gk="${GEMINI_API_KEY:-${GOOGLE_API_KEY:-}}"
+               [ -n "$gk" ] || die "GEMINI_API_KEY or GOOGLE_API_KEY is not set (needed for $1)"
+               # availability check only (GET model metadata; no generation, no cost); key goes in a header, never printed
+               curl -fsS -H "x-goog-api-key: $gk" "https://generativelanguage.googleapis.com/v1beta/models/$model" >/dev/null 2>&1 || die "google model '$model' is not available to this key (use the exact API id from GET /v1beta/models)";;
     ollama)    curl -fsS "${OLLAMA_HOST:-http://localhost:11434}/api/tags" 2>/dev/null | grep -q "\"name\":\"$model\"" || die "ollama model $model is not pulled / ollama not reachable (this script will not download it)";;
     *) die "unknown provider in $1";;
   esac
