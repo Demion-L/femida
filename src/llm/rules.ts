@@ -73,6 +73,19 @@ export function applyRules(pkg: PackageInput, c: Criterion, conclusion: Conclusi
     return { conclusion: out, refs, hits };
   }
 
+  // A `fail` must rest on something that can show a violation: an evidence/artifact reference, or an observation that actually found a defect.
+  // Observations that only say "could not verify" (insufficient_data / check_error) or confirmed_ok do not show a violation; citing them alone
+  // cannot support fail. Absence of an artifact FROM THE EVALUATOR is not proof the executor did not produce it (that needs positive evidence).
+  if (out === "fail") {
+    const grounding = strong.filter((r) => idx.evidence.has(r) || idx.artifacts.has(r) || idx.obs.get(r)?.status === "defect_found");
+    if (grounding.length === 0) {
+      const used = strong.map((r) => { const o = idx.obs.get(r); return o ? `${r} (${o.status})` : r; }).join(", ");
+      hits.push({ kind: "downgraded_no_evidence", detail: `fail rests only on observation(s) that cannot show a violation: ${used}; no evidence/artifact reference and no defect_found observation. Original conclusion 'fail' downgraded to insufficient_evidence (absence of data is not proof of a violation)` });
+      out = "insufficient_evidence";
+      return { conclusion: out, refs, hits };
+    }
+  }
+
   if (out === "pass" && c.category === "Verified Outcome") {
     const allowed = c.linkedChecks ? cited.filter((o) => c.linkedChecks!.includes(o.check)) : cited;
     if (!allowed.some((o) => o.status === "confirmed_ok")) {

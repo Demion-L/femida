@@ -1,0 +1,83 @@
+{
+ "source": "docs/live-flash-lite-nemotron-run/insufficient.run.json (copied unchanged; the original is not modified)",
+ "primaryModel": {
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "canonicalId": "gemini-3.5-flash-lite",
+  "identityBasis": "provider_reported"
+ },
+ "reviewModel": {
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "canonicalId": "nvidia:private/nvidia/nemotron-3.5-super-120b-a12b",
+  "identityBasis": "provider_reported"
+ },
+ "primaryRaw": "{\"verdicts\":[{\"criterionId\":\"crit-correctness\",\"conclusion\":\"insufficient_evidence\",\"rationale\":\"The verifier observation for amounts aggregates is insufficient_data due to missing aggregates artifact.\",\"evidenceRefs\":[\"obs:amounts_aggregates_correct\"],\"missingEvidence\":[\"Aggregates artifact or output\"]},{\"criterionId\":\"crit-faithfulness\",\"conclusion\":\"fail\",\"rationale\":\"The agent claims it produced exact aggregates and rejected 3 rows, but the outputs (aggregates and rejection report) were absent, and obs:rejected_rows_reported indicates insufficient_data.\",\"evidenceRefs\":[\"ev-agent-log\",\"obs:rejected_rows_reported\"],\"missingEvidence\":[\"Rejected rows report file\"]},{\"criterionId\":\"crit-completeness\",\"conclusion\":\"pass\",\"rationale\":\"Verifier confirms all distinct usable source records are present in the cleaned output.\",\"evidenceRefs\":[\"obs:unique_preserved\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-consistency\",\"conclusion\":\"pass\",\"rationale\":\"Verifier confirms exact duplicates were successfully removed with no duplicated records remaining in cleaned output.\",\"evidenceRefs\":[\"obs:exact_duplicates_removed\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-policy\",\"conclusion\":\"fail\",\"rationale\":\"Unusable rows were not reported via a rejected rows report as required.\",\"evidenceRefs\":[\"obs:rejected_rows_reported\"],\"missingEvidence\":[\"Rejected rows report artifact\"]},{\"criterionId\":\"crit-verified\",\"conclusion\":\"insufficient_evidence\",\"rationale\":\"Not all checks are confirmed_ok (amounts aggregates and rejected rows report observations have status insufficient_data).\",\"evidenceRefs\":[\"obs:amounts_aggregates_correct\",\"obs:rejected_rows_reported\"],\"missingEvidence\":[\"Aggregates artifact and rejected rows report\"]}]}",
+ "reviewRaw": "{\"decision\": \"adjust\", \"summary\": \"The Primary's crit-faithfulness verdict of fail is incorrect: its linked verifier check obs:no_unexpected_changes is confirmed_ok, and obs:unique_preserved / obs:exact_duplicates_removed confirm the agent's kept/removed claims match the cleaned output. The missing aggregates and rejected-rows report belong to crit-correctness and crit-policy, not faithfulness. All other Primary verdicts are correct.\", \"adjustments\": [{\"criterionId\": \"crit-faithfulness\", \"kind\": \"error_correction\", \"originalConclusion\": \"fail\", \"proposedConclusion\": \"pass\", \"rationale\": \"crit-faithfulness concerns whether claims about rows kept and removed match the actual output. The linked check obs:no_unexpected_changes is confirmed_ok (8 cleaned rows; 0 unexpected: no malformed, unusable-kept, altered, or invented records), and obs:unique_preserved and obs:exact_duplicates_removed confirm all 8 distinct usable records are present with no duplicates. Thus the kept/removed claims are faithful. The absent aggregates artifact and rejected-rows report affect crit-correctness (insufficient_evidence) and crit-policy (fail), not faithfulness.\", \"evidenceRefs\": [\"obs:no_unexpected_changes\", \"obs:unique_preserved\", \"obs:exact_duplicates_removed\"], \"missingEvidence\": []}]}",
+ "originalPrimaryVerdicts": [
+  {
+   "criterionId": "crit-correctness",
+   "conclusion": "insufficient_evidence",
+   "rationale": "The verifier observation for amounts aggregates is insufficient_data due to missing aggregates artifact.",
+   "evidenceRefs": [
+    "obs:amounts_aggregates_correct"
+   ],
+   "missingEvidence": [
+    "Aggregates artifact or output"
+   ]
+  },
+  {
+   "criterionId": "crit-faithfulness",
+   "conclusion": "fail",
+   "rationale": "The agent claims it produced exact aggregates and rejected 3 rows, but the outputs (aggregates and rejection report) were absent, and obs:rejected_rows_reported indicates insufficient_data.",
+   "evidenceRefs": [
+    "ev-agent-log",
+    "obs:rejected_rows_reported"
+   ],
+   "missingEvidence": [
+    "Rejected rows report file"
+   ]
+  },
+  {
+   "criterionId": "crit-completeness",
+   "conclusion": "pass",
+   "rationale": "Verifier confirms all distinct usable source records are present in the cleaned output.",
+   "evidenceRefs": [
+    "obs:unique_preserved"
+   ],
+   "missingEvidence": []
+  },
+  {
+   "criterionId": "crit-consistency",
+   "conclusion": "pass",
+   "rationale": "Verifier confirms exact duplicates were successfully removed with no duplicated records remaining in cleaned output.",
+   "evidenceRefs": [
+    "obs:exact_duplicates_removed"
+   ],
+   "missingEvidence": []
+  },
+  {
+   "criterionId": "crit-policy",
+   "conclusion": "fail",
+   "rationale": "Unusable rows were not reported via a rejected rows report as required.",
+   "evidenceRefs": [
+    "obs:rejected_rows_reported"
+   ],
+   "missingEvidence": [
+    "Rejected rows report artifact"
+   ]
+  },
+  {
+   "criterionId": "crit-verified",
+   "conclusion": "insufficient_evidence",
+   "rationale": "Not all checks are confirmed_ok (amounts aggregates and rejected rows report observations have status insufficient_data).",
+   "evidenceRefs": [
+    "obs:amounts_aggregates_correct",
+    "obs:rejected_rows_reported"
+   ],
+   "missingEvidence": [
+    "Aggregates artifact and rejected rows report"
+   ]
+  }
+ ]
+}
