@@ -8,7 +8,7 @@ const link = (hash, label) => h("a", { href: hash }, label);
 export async function renderPackages(main) {
   main.append(h("h1", null, "Evaluation packages"));
   const list = await api("GET", "/api/packages");
-  if (!list.length) { main.append(h("p", { class: "empty" }, "No packages yet. "), link("#/new", "Create the first evaluation")); return; }
+  if (!list.length) { main.append(h("p", { class: "empty" }, "No packages yet. "), link("#/", "Start from the home screen")); return; }
   list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   main.append(table(["Package", "Task", "Created", "Revision", "Checksum"],
     list.map((p) => [link(`#/packages/${encodeURIComponent(p.packageId)}`, p.packageId), short(p.task), when(p.createdAt),
@@ -53,7 +53,7 @@ export async function renderPackage(main, id) {
       h("p", { class: "hint" }, defaults ? "Empty fields use the server defaults." : "Empty fields use the server configuration. Reviewer needs a different model than Primary."),
       h("div", { class: "grid" }, lab("Primary: provider", pp), lab("Primary: model", pm), lab("Reviewer: provider", rp), lab("Reviewer: model", rm))),
     err,
-    h("div", { class: "btns" }, start, h("a", { class: "btn", href: `#/new?revise=${encodeURIComponent(id)}` }, "Create revision")));
+    h("div", { class: "btns" }, start, h("a", { class: "btn", href: `#/advanced?revise=${encodeURIComponent(id)}` }, "Create revision")));
 
   main.append(h("h2", null, "Criteria"));
   main.append(table(["Id", "Title", "Category", "Mandatory", "Applicable"],

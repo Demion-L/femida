@@ -1,6 +1,7 @@
 import { h, clear, announce } from "./dom.js";
 import { onAuthRequired, setToken, meta } from "./api.js";
 import { renderForm } from "./form.js";
+import { renderHome, renderDemo, renderImport } from "./start.js";
 import { renderPackages, renderPackage } from "./packages.js";
 import { renderRun, renderRuns } from "./runs.js";
 
@@ -36,7 +37,10 @@ onAuthRequired(() => {
 });
 
 const routes = [
-  [/^#\/new(?:\?(.*))?$/, "new", (m) => renderForm(main, new URLSearchParams(m[1] || ""))],
+  [/^(?:#\/?)?$/, "home", () => renderHome(main)],
+  [/^#\/demo$/, "home", () => renderDemo(main)],
+  [/^#\/import$/, "home", () => renderImport(main)],
+  [/^#\/(?:advanced|new)(?:\?(.*))?$/, "advanced", (m) => renderForm(main, new URLSearchParams(m[1] || ""))],
   [/^#\/packages$/, "packages", () => renderPackages(main)],
   [/^#\/packages\/([^/?]+)$/, "packages", (m) => renderPackage(main, decodeURIComponent(m[1]))],
   [/^#\/runs$/, "runs", () => renderRuns(main)],
@@ -45,7 +49,7 @@ const routes = [
 
 async function route() {
   if (typeof cleanup === "function") { cleanup(); cleanup = null; }
-  const hash = location.hash || "#/new";
+  const hash = location.hash || "#/";
   let matched = false;
   for (const [re, name, fn] of routes) {
     const m = re.exec(hash);
@@ -59,16 +63,21 @@ async function route() {
     catch (e) { main.append(h("div", { class: "alert error", role: "alert" }, `Error: ${e && e.message ? e.message : e}`)); }
     break;
   }
-  if (!matched) { clear(main); main.append(h("h1", null, "Page not found"), h("a", { href: "#/new" }, "Home")); }
+  if (!matched) { clear(main); main.append(h("h1", null, "Page not found"), h("a", { href: "#/" }, "Home")); }
   announce(document.querySelector("main h1")?.textContent || "");
   main.focus({ preventScroll: true });
 }
 
-// Always-visible mode banner (not part of #main, so it survives navigation). Demo evaluators must never be mistaken for LLMs.
+// Always-visible, short mode label (not part of #main, so it survives navigation). The long explanation is a disclosure.
 meta().then((m) => {
   if (m.mode !== "demo") return;
-  const bar = h("div", { class: "notice warn", role: "note", id: "mode-banner", style: "margin:0;border-radius:0;text-align:center" },
-    h("strong", null, "DEMO MODE"), " — the Primary and Reviewer here are deterministic rule engines (", h("code", null, "demo:rule-*"), "), not LLMs. Real-model results are saved separately: see docs/DEMO.md.");
+  const more = h("div", { id: "mode-more", hidden: true, class: "mode-more" },
+    h("p", null, "In Demo mode the Primary and Reviewer are simple deterministic programs (", h("code", null, "demo:rule-primary-v1"), ", ", h("code", null, "demo:rule-reviewer-v1"), "), not language models. Nothing is sent to external services and no API keys are used."),
+    h("p", null, "The independent data checks and the final verdict rules are the real FEMIDA code. Results of real model runs are saved separately (docs/DEMO.md); they are not produced here."));
+  const toggle = h("button", { type: "button", class: "link", "aria-expanded": "false", "aria-controls": "mode-more" }, "Details");
+  toggle.addEventListener("click", () => { const open = more.hidden; more.hidden = !open; toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Hide" : "Details"; });
+  const bar = h("div", { class: "mode-banner", role: "note", id: "mode-banner" },
+    h("div", { class: "wrap" }, h("strong", null, "Demo mode"), " · demonstration algorithms, not LLMs ", toggle, more));
   document.querySelector(".site-header").after(bar);
 }).catch(() => { /* auth dialog handles 401; banner is informational */ });
 

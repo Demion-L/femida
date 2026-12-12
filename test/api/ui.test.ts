@@ -8,7 +8,7 @@ const files = readdirSync(dir);
 
 describe("UI static assets", () => {
   it("has the expected entry files", () => {
-    for (const f of ["index.html", "app.js", "styles.css"]) expect(files).toContain(f);
+    for (const f of ["index.html", "app.js", "styles.css", "start.js"]) expect(files).toContain(f);
   });
   for (const f of files.filter((x) => x.endsWith(".js"))) {
     it(`${f} passes node --check as an ES module`, () => {
@@ -27,6 +27,12 @@ describe("UI static assets", () => {
       expect(src, f).not.toMatch(/@import\s+url\(["']?https?:/);
       expect(src, f).not.toMatch(/fetch\(["']https?:/);
     }
+  });
+  it("start screen offers the three primary actions and no form", () => {
+    const src = readFileSync(join(dir, "start.js"), "utf8");
+    for (const t of ["Run demo", "Import JSON", "Advanced setup"]) expect(src).toContain(`"${t}"`);
+    const home = src.slice(src.indexOf("export async function renderHome"), src.indexOf("/** Short, visible mode note"));
+    expect(home).not.toMatch(/h\("(form|fieldset|input|textarea)"/);
   });
   it("index.html has lang=en, viewport, skip link and no inline scripts", () => {
     const html = readFileSync(join(dir, "index.html"), "utf8");

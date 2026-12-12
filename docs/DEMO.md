@@ -9,20 +9,20 @@ pnpm install
 pnpm demo                      # http://127.0.0.1:8787   (UI + API, fresh database data/demo.db)
 # if 8787 is busy:  FEMIDA_PORT=8799 pnpm demo
 ```
-`pnpm demo` = `FEMIDA_MODE=demo`, no external LLM calls, `SANDCOVERY_API_KEY` is removed from the process, so nothing leaves the machine. A yellow **DEMO MODE** banner stays visible in the UI:
+`pnpm demo` = `FEMIDA_MODE=demo`, no external LLM calls, `SANDCOVERY_API_KEY` is removed from the process, so nothing leaves the machine. A short **Demo mode** bar stays visible in the UI (its *Details* link explains the limits):
 **the Primary and Reviewer in this mode are deterministic rule engines (`demo:rule-*`), not LLMs.** The independent verifier (data checks) and the finalizer are the real FEMIDA code.
 (Verified command: `FEMIDA_PORT=<free port> pnpm demo`, opened in a real browser; this checkout's first demo start also exposed and fixed a missing `data/` directory.)
 
 ## 2. Live route in the browser (about 6 minutes)
-Same steps for each scenario: **New evaluation → pick the sample → Load sample → scroll to see criteria and materials → Save package → Start evaluation → watch the stages → read the result → click an evidence link → Download Markdown/JSON.**
+Same steps for each scenario: **Run demo → click the scenario → watch the progress → read the verdict and key facts → open *Details* and click an evidence link → Download report.** The package is created and the run started for you (both stay in *Packages* and *Run history*). Other entry points: **Import JSON** (file or pasted text → *Check package* → *Run evaluation*) and **Advanced setup** (the full manual editor, including the other sample variants).
 
 | # | Scenario (sample) | Say | What to point at | Expected |
 |---|---|---|---|---|
-| 1 | `Sample: correct result` | "The agent says it is done. FEMIDA does not take its word." | Stepper (Queued → Verification → Primary → Reviewer → Completed); *Independent verifier observations* all `confirmed_ok`; *Scope of confirmation*; provenance table: the agent log is `unestablished`, only `femida_verifier` observations are established | **pass**, result confirmed |
-| 2 | `Defect: orders lost` | "A unique order disappeared." | Result `fail` with the reason sentence; the row `crit-completeness` → click `obs:unique_preserved`: it jumps to the observation (`defect_found`, "1 of 8 distinct usable source records are missing", sha256 of both tables) | **fail** (mandatory criteria `crit-completeness`, `crit-verified`), not confirmed |
-| 3 | `Insufficient: no artifacts` | "Source and cleaned tables are given, but no aggregates and no rejected-rows report. Is that a violation? Not proven — it is missing evidence." | `Not covered`, the *Missing* column ("supply the artifacts it needs"), observations `insufficient_data` with "No aggregates artifact was supplied" | **insufficient_evidence**: not confirmed, and different from case 2 (proven defect) |
+| 1 | *Correct result* | "The agent says it is done. FEMIDA does not take its word." | Stepper (Queued → Verification → Primary → Reviewer → Completed); *Independent verifier observations* all `confirmed_ok`; *Scope of confirmation*; provenance table: the agent log is `unestablished`, only `femida_verifier` observations are established | **pass**, result confirmed |
+| 2 | *Data loss* | "A unique order disappeared." | Result `fail` with the reason sentence; the row `crit-completeness` → click `obs:unique_preserved`: it jumps to the observation (`defect_found`, "1 of 8 distinct usable source records are missing", sha256 of both tables) | **fail** (mandatory criteria `crit-completeness`, `crit-verified`), not confirmed |
+| 3 | *Insufficient evidence* | "Source and cleaned tables are given, but no aggregates and no rejected-rows report. Is that a violation? Not proven — it is missing evidence." | `Not covered`, the *Missing* column ("supply the artifacts it needs"), observations `insufficient_data` with "No aggregates artifact was supplied" | **insufficient_evidence**: not confirmed, and different from case 2 (proven defect) |
 
-Extra (1 minute): **technical error vs verdict.** New evaluation → Sample `insufficient` → Load → set *Execution environment* to `sandcovery` → Save → Start. With no Sandcovery key the run ends `failed`:
+Extra (1 minute): **technical error vs verdict.** Advanced setup → Sample `insufficient` → Load → set *Execution environment* to `sandcovery` → Save → Start. With no Sandcovery key the run ends `failed`:
 a red "Technical error (this is NOT a substantive verdict)" box (`environment_unavailable`, stage `verifying`) and no report. FEMIDA does not fall back to local silently. In *Run history* it shows as `technical error`, not as a result.
 
 Where each layer is visible on a run page: **Primary raw model response** (details, unchanged), **Primary normalization** / **Reviewer response normalization** (what FEMIDA changed and why),

@@ -57,10 +57,10 @@ export async function renderForm(main, params) {
   const reviseId = params.get("revise");
   const checkIds = m.checkIds, categories = m.categories;
 
-  main.append(h("h1", null, reviseId ? "New package revision" : "New evaluation"));
+  main.append(h("p", { class: "crumbs" }, h("a", { href: "#/" }, "← Back to start")), h("h1", null, reviseId ? "Advanced setup: package revision" : "Advanced setup"));
   const errorSlot = h("div", { "aria-live": "assertive" });
   const form = h("form", { novalidate: true, "aria-describedby": "form-intro" });
-  main.append(h("p", { id: "form-intro", class: "hint" }, "Describe the task, criteria and materials. FEMIDA verifies the result independently and does not execute submitted code."), errorSlot, form);
+  main.append(h("p", { id: "form-intro", class: "hint" }, "Manual package setup for special cases. To try FEMIDA quickly, go back and use Run demo. FEMIDA verifies the result independently and does not execute submitted code."), errorSlot, form);
 
   // ── basics ──
   const task = area("task"), expected = area("expectedOutcome"), subject = area("subject");
@@ -103,7 +103,8 @@ export async function renderForm(main, params) {
     fileInput.addEventListener("change", async () => {
       const f = fileInput.files?.[0];
       if (!f) return;
-      if (f.size > 5 * 1024 * 1024) { alert("File is larger than 5 MiB"); return; }
+      if (f.size > 5 * 1024 * 1024) { announce("File is larger than 5 MiB"); fileInput.value = ""; fileInput.setCustomValidity("File is larger than 5 MiB"); fileInput.reportValidity(); return; }
+      fileInput.setCustomValidity("");
       content.value = await f.text();
       const row = fileInput.closest(".row");
       if (!text(row, "name")) val(row, "name").value = f.name;
@@ -162,6 +163,7 @@ export async function renderForm(main, params) {
   // ── actions ──
   const status = h("span", { class: "hint", role: "status" });
   const submit = h("button", { type: "submit", class: "primary" }, reviseId ? "Save revision" : "Save package");
+  // After saving, the package page offers Start evaluation (unchanged path).
   const sampleSel = select("sample", [["correct","Sample: correct result"],["lossy","Defect: orders lost"],["dup_kept","Defect: duplicates kept"],["id_collapsed","Defect: records with the same ID collapsed"],["bad_totals","Defect: wrong totals"],["unreported_rejects","Defect: rejected rows not reported"],["invented","Defect: records invented"],["insufficient","Insufficient: no artifacts"],["plan","Plan evaluation (pre_execution)"]], "correct");
   sampleSel.setAttribute("aria-label", "Sample variant");
   const importInput = h("input", { type: "file", accept: "application/json,.json", "aria-label": "Import package from JSON", hidden: true });
