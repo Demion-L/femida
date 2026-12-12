@@ -162,7 +162,7 @@ export async function renderForm(main, params) {
   // ── actions ──
   const status = h("span", { class: "hint", role: "status" });
   const submit = h("button", { type: "submit", class: "primary" }, reviseId ? "Сохранить ревизию" : "Сохранить пакет");
-  const sampleSel = select("sample", [["good", "Образец: корректный результат"], ["bad", "Образец: с дефектами"]], "good");
+  const sampleSel = select("sample", [["correct","Образец: корректный результат"],["lossy","Дефект: потеряны заказы"],["dup_kept","Дефект: дубликаты оставлены"],["id_collapsed","Дефект: записи с одним ID схлопнуты"],["bad_totals","Дефект: неверные итоги"],["unreported_rejects","Дефект: отклонённые не отражены"],["invented","Дефект: добавлены записи"]], "correct");
   sampleSel.setAttribute("aria-label", "Вариант образца");
   const importInput = h("input", { type: "file", accept: "application/json,.json", "aria-label": "Импорт пакета из JSON", hidden: true });
   form.append(h("div", { class: "btns" }, submit,
