@@ -1,7 +1,7 @@
 /**
- * ONE LIVE two-model cycle per scenario (correct / lossy / insufficient): Primary -> single Reviewer -> deterministic finalizer.
+ * ONE LIVE two-model cycle (Primary and Reviewer may be on different providers, e.g. google + nvidia) per scenario (correct / lossy / insufficient): Primary -> single Reviewer -> deterministic finalizer.
  * Real FEMIDA pipeline (local verifier, real mode, real providers). NOT part of `pnpm check`. Never prints keys.
- *   FEMIDA_PRIMARY=google:<model> FEMIDA_REVIEWER=google:<model> pnpm tsx scripts/live-google-two-model.ts [outDir]
+ *   FEMIDA_PRIMARY=google:<model> FEMIDA_REVIEWER=nvidia:<model> pnpm tsx scripts/live-google-two-model.ts [outDir]
  * Free-tier only: this script has no billing path. Every provider call is recorded (duration, usage, reported model); each scenario is run
  * exactly once (technical retries inside FEMIDA are bounded by the product). A provider refusal is recorded as such; nothing is retried by this script.
  */
@@ -15,18 +15,23 @@ import type { LlmProvider } from "../src/llm/types.js";
 import { getSampleOrdersPackageInput } from "../src/verifier/fixtures/orders.js";
 
 const outDir = process.argv[2] ?? "docs/live-google-run";
-if (!(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)) { console.error("GEMINI_API_KEY / GOOGLE_API_KEY not set: live run NOT performed."); process.exit(2); }
+const need = new Set([config0().primary.provider, config0().reviewer.provider]);
+if (need.has("google") && !(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY)) { console.error("GEMINI_API_KEY / GOOGLE_API_KEY not set: live run NOT performed."); process.exit(2); }
+if (need.has("nvidia") && !process.env.NVIDIA_API_KEY) { console.error("NVIDIA_API_KEY not set: live run NOT performed."); process.exit(2); }
+function config0() { return loadConfig({ ...process.env, FEMIDA_MODE: "real" }); }
 mkdirSync(outDir, { recursive: true });
 
 const calls: Array<Record<string, unknown>> = [];
 let scenario = "";
-const real = createProviderRegistry(process.env).get("google");
-const recording: LlmProvider = {
-  id: "google",
+const registry = createProviderRegistry(process.env);
+const recorders = ["google", "nvidia"].map((pid): LlmProvider => {
+  const real = registry.get(pid);
+  return {
+  id: pid,
   identify: (m) => real.identify(m),
   async complete(a) {
     const t = Date.now();
-    const rec: Record<string, unknown> = { scenario, model: a.model, at: new Date(t).toISOString() };
+    const rec: Record<string, unknown> = { scenario, provider: pid, model: a.model, at: new Date(t).toISOString() };
     try {
       const r = await real.complete(a);
       Object.assign(rec, { ok: true, durationMs: Date.now() - t, reportedModel: r.reportedModel ?? null, usage: r.usage ?? null, outputChars: r.text.length });
@@ -36,13 +41,15 @@ const recording: LlmProvider = {
       throw e;
     } finally { calls.push(rec); }
   },
-};
+  };
+});
 
-const config = loadConfig({ ...process.env, FEMIDA_MODE: "real", FEMIDA_DB: join(mkdtempSync(join(tmpdir(), "femida-live-")), "live.db"), FEMIDA_PORT: "0" });
-const { app, config: cfg } = build(config, process.env, [recording]);
+const config = loadConfig({ ...process.env, FEMIDA_MODE: "real", FEMIDA_DB: join(mkdtempSync(join(tmpdir(), "femida-live-")), "live.db"), FEMIDA_PORT: "8799" });
+const { app, config: cfg } = build(config, process.env, recorders);
 const expected: Record<string, string> = { correct: "pass", lossy: "fail", insufficient: "insufficient_evidence" };
 const summary: Array<Record<string, unknown>> = [];
-for (const name of ["correct", "lossy", "insufficient"] as const) {
+const only = (process.env.FEMIDA_SCENARIOS ?? "correct,lossy,insufficient").split(",");
+for (const name of (["correct", "lossy", "insufficient"] as const).filter((n) => only.includes(n))) {
   scenario = name;
   const t0 = Date.now();
   const pkg = app.createPackage(getSampleOrdersPackageInput(name));

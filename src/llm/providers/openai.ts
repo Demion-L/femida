@@ -3,7 +3,7 @@ import { declaredIdentity } from "../identity.js";
 import type { CompleteArgs, CompleteResult, LlmProvider } from "../types.js";
 import { httpJson, isRecord, type FetchFn } from "./http.js";
 
-export interface OpenAiOptions { apiKey?: string; baseUrl?: string; fetch?: FetchFn; id?: string }
+export interface OpenAiOptions { apiKey?: string; baseUrl?: string; fetch?: FetchFn; id?: string; keyEnvName?: string }
 
 /** OpenAI chat-completions provider; any OpenAI-compatible endpoint works via baseUrl (default https://api.openai.com/v1). */
 export function createOpenAiProvider(o: OpenAiOptions): LlmProvider {
@@ -13,7 +13,7 @@ export function createOpenAiProvider(o: OpenAiOptions): LlmProvider {
   return {
     id,
     async complete(a: CompleteArgs): Promise<CompleteResult> {
-      if (!o.apiKey) throw new FemidaError("provider_auth_missing", "OPENAI_API_KEY is not set", false);
+      if (!o.apiKey) throw new FemidaError("provider_auth_missing", `${o.keyEnvName ?? "OPENAI_API_KEY"} is not set`, false);
       const body: Record<string, unknown> = {
         model: a.model, temperature: 0,
         messages: [{ role: "system", content: a.system }, { role: "user", content: a.user }],

@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-12T13:52:49.465Z",
+  "primary": {
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it"
+  },
+  "reviewer": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": [
+    {
+      "scenario": "correct",
+      "expected": "pass",
+      "state": "completed",
+      "overall": "pass",
+      "error": null,
+      "wallMs": 83517
+    },
+    {
+      "scenario": "lossy",
+      "expected": "fail",
+      "state": "failed",
+      "overall": null,
+      "error": {
+        "code": "provider_unavailable",
+        "stage": "primary_evaluating",
+        "message": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede",
+        "retryable": true
+      },
+      "wallMs": 5969
+    },
+    {
+      "scenario": "insufficient",
+      "expected": "insufficient_evidence",
+      "state": "failed",
+      "overall": null,
+      "error": {
+        "code": "provider_unavailable",
+        "stage": "primary_evaluating",
+        "message": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede",
+        "retryable": true
+      },
+      "wallMs": 2304
+    }
+  ]
+}

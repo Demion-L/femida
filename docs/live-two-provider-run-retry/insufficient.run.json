@@ -1,0 +1,315 @@
+{
+  "scenario": "insufficient",
+  "expected": "insufficient_evidence",
+  "state": "failed",
+  "overall": null,
+  "error": {
+    "code": "provider_unavailable",
+    "stage": "primary_evaluating",
+    "message": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+    "retryable": true
+  },
+  "wallMs": 2902,
+  "run": {
+    "runId": "run_0mxkhar4i0cc4c044ffe682d5",
+    "packageId": "pkg_0mxkhar4h5cf622e25bf3d6d2",
+    "packageChecksum": "1af2260612dd93d4bfde61ea3cc22af87f274abfd364473e8c92d5b0ed60407e",
+    "state": "failed",
+    "error": {
+      "code": "provider_unavailable",
+      "stage": "primary_evaluating",
+      "message": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+      "retryable": true
+    },
+    "config": {
+      "primary": {
+        "provider": "google",
+        "model": "gemma-4-26b-a4b-it"
+      },
+      "reviewer": {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      }
+    },
+    "createdAt": "2026-12-12T13:56:45.906Z",
+    "updatedAt": "2026-12-12T13:56:48.805Z",
+    "events": [
+      {
+        "at": "2026-12-12T13:56:45.906Z",
+        "kind": "run_created",
+        "detail": {
+          "idempotencyKey": null
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:45.909Z",
+        "kind": "state",
+        "detail": {
+          "from": "queued",
+          "to": "verifying"
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:46.004Z",
+        "kind": "verifier_done",
+        "detail": {
+          "observations": 6
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:46.005Z",
+        "kind": "state",
+        "detail": {
+          "from": "verifying",
+          "to": "primary_evaluating"
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:46.754Z",
+        "kind": "attempt_failed",
+        "detail": {
+          "stage": "primary_evaluating",
+          "attempt": 1,
+          "code": "provider_unavailable",
+          "message": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede",
+          "retryable": true
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:47.541Z",
+        "kind": "attempt_failed",
+        "detail": {
+          "stage": "primary_evaluating",
+          "attempt": 2,
+          "code": "provider_unavailable",
+          "message": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede",
+          "retryable": true
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:48.804Z",
+        "kind": "attempt_failed",
+        "detail": {
+          "stage": "primary_evaluating",
+          "attempt": 3,
+          "code": "provider_unavailable",
+          "message": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+          "retryable": true
+        }
+      },
+      {
+        "at": "2026-12-12T13:56:48.805Z",
+        "kind": "failed",
+        "detail": {
+          "code": "provider_unavailable",
+          "stage": "primary_evaluating",
+          "message": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+          "retryable": true
+        }
+      }
+    ],
+    "verifier": {
+      "observations": [
+        {
+          "id": "obs:unique_preserved",
+          "check": "unique_preserved",
+          "status": "confirmed_ok",
+          "rationale": "All 8 distinct usable source records are present in the cleaned output.",
+          "details": {
+            "expectedDistinctRecords": 8,
+            "cleanedRows": 8,
+            "cleanedDistinctRecords": 8,
+            "missingCount": 0,
+            "missing": [],
+            "missingTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "fd8c7a5f19018c4338d2f4f6d57b3932fe56b07540a9cb06a07a762a59d864e9"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:exact_duplicates_removed",
+          "check": "exact_duplicates_removed",
+          "status": "confirmed_ok",
+          "rationale": "No exact duplicates remain in the cleaned output (source had 2 surplus duplicate row(s)).",
+          "details": {
+            "sourceUsableRows": 10,
+            "sourceExactDuplicateRows": 2,
+            "cleanedRows": 8,
+            "duplicatedRecordsInCleaned": 0,
+            "surplusRows": 0,
+            "examples": [],
+            "examplesTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "fd8c7a5f19018c4338d2f4f6d57b3932fe56b07540a9cb06a07a762a59d864e9"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:distinct_same_id_preserved",
+          "check": "distinct_same_id_preserved",
+          "status": "confirmed_ok",
+          "rationale": "All 4 distinct records across 2 shared order_id group(s) are preserved.",
+          "details": {
+            "sameIdGroupsInSource": 2,
+            "distinctRecordsInSameIdGroups": 4,
+            "vacuous": false,
+            "lostCount": 0,
+            "lost": [],
+            "lostTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "fd8c7a5f19018c4338d2f4f6d57b3932fe56b07540a9cb06a07a762a59d864e9"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:amounts_aggregates_correct",
+          "check": "amounts_aggregates_correct",
+          "status": "insufficient_data",
+          "rationale": "No aggregates artifact was supplied.",
+          "details": {
+            "reason": "aggregates_absent"
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:rejected_rows_reported",
+          "check": "rejected_rows_reported",
+          "status": "insufficient_data",
+          "rationale": "Source has 3 unusable row(s) but no rejected report was supplied.",
+          "details": {
+            "reason": "rejected_report_absent",
+            "expectedRejected": 3,
+            "expected": [
+              {
+                "row": 8,
+                "reasons": [
+                  "empty_customer_id"
+                ]
+              },
+              {
+                "row": 9,
+                "reasons": [
+                  "invalid_amount"
+                ]
+              },
+              {
+                "row": 10,
+                "reasons": [
+                  "invalid_currency"
+                ]
+              }
+            ],
+            "truncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:no_unexpected_changes",
+          "check": "no_unexpected_changes",
+          "status": "confirmed_ok",
+          "rationale": "Every cleaned row equals a distinct usable source record (modulo whitespace trim and numerically-equal amount rewrite).",
+          "details": {
+            "cleanedRows": 8,
+            "unexpectedCount": 0,
+            "classes": {
+              "malformed_row": 0,
+              "unusable_row_kept": 0,
+              "altered_record": 0,
+              "invented_record": 0
+            },
+            "unexpected": [],
+            "unexpectedTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "fd8c7a5f19018c4338d2f4f6d57b3932fe56b07540a9cb06a07a762a59d864e9"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        }
+      ],
+      "verifier": {
+        "name": "femida-orders-cleanup-verifier",
+        "version": "orders_cleanup_v1/1",
+        "logicHash": "70e4a6afcfd7aab061cda44f4c41d45e45c5ff8e4f73d51962f7cc7372e4804b",
+        "runner": "local",
+        "conditions": {
+          "kind": "local-child-process",
+          "sandbox": false,
+          "note": "Trusted FEMIDA logic in a separate node process with limits; NOT a sandbox. No package code is executed.",
+          "timeoutMs": 60000,
+          "maxOldSpaceMb": 1024,
+          "maxOutputBytes": 8388608,
+          "nodePermissionModel": true,
+          "node": "v24.19.0"
+        }
+      },
+      "startedAt": "2026-12-12T13:56:45.909Z",
+      "finishedAt": "2026-12-12T13:56:46.004Z"
+    },
+    "primary": null,
+    "review": null,
+    "report": null
+  },
+  "report": null
+}

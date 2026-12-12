@@ -1,0 +1,201 @@
+[
+  {
+    "scenario": "correct",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:51:17.887Z",
+    "ok": false,
+    "durationMs": 1012,
+    "error": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+    "scenario": "correct",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:51:18.900Z",
+    "ok": true,
+    "durationMs": 71908,
+    "reportedModel": "gemma-4-26b-a4b-it",
+    "usage": {
+      "inputTokens": 3497,
+      "outputTokens": 3308
+    },
+    "outputChars": 1734
+  },
+  {
+    "scenario": "correct",
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "at": "2026-12-12T13:52:30.823Z",
+    "ok": true,
+    "durationMs": 10334,
+    "reportedModel": "private/nvidia/nemotron-3.5-super-120b-a12b",
+    "usage": {
+      "inputTokens": 4083,
+      "outputTokens": 1572
+    },
+    "outputChars": 298
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:41.295Z",
+    "ok": false,
+    "durationMs": 722,
+    "error": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:42.017Z",
+    "ok": false,
+    "durationMs": 782,
+    "error": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:42.799Z",
+    "ok": false,
+    "durationMs": 818,
+    "error": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:43.818Z",
+    "ok": false,
+    "durationMs": 1034,
+    "error": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:44.852Z",
+    "ok": false,
+    "durationMs": 941,
+    "error": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:45.794Z",
+    "ok": false,
+    "durationMs": 250,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:46.446Z",
+    "ok": false,
+    "durationMs": 244,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:46.690Z",
+    "ok": false,
+    "durationMs": 310,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:47.000Z",
+    "ok": false,
+    "durationMs": 151,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:47.297Z",
+    "ok": false,
+    "durationMs": 136,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:47.433Z",
+    "ok": false,
+    "durationMs": 149,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:47.582Z",
+    "ok": false,
+    "durationMs": 132,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:47.915Z",
+    "ok": false,
+    "durationMs": 283,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:48.198Z",
+    "ok": false,
+    "durationMs": 135,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:48.334Z",
+    "ok": false,
+    "durationMs": 139,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:48.874Z",
+    "ok": false,
+    "durationMs": 161,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:49.035Z",
+    "ok": false,
+    "durationMs": 133,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it",
+    "at": "2026-12-12T13:52:49.168Z",
+    "ok": false,
+    "durationMs": 288,
+    "error": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit."
+  }
+]

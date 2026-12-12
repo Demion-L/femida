@@ -9,7 +9,7 @@ import type { FetchFn } from "./http.js";
 export interface RegistryOptions { fetch?: FetchFn; extra?: LlmProvider[] }
 
 /**
- * Env: ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, OPENAI_API_KEY, OPENAI_BASE_URL, GEMINI_API_KEY (or GOOGLE_API_KEY), GOOGLE_BASE_URL, OLLAMA_HOST.
+ * Env: ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, OPENAI_API_KEY, OPENAI_BASE_URL, NVIDIA_API_KEY, NVIDIA_BASE_URL, GEMINI_API_KEY (or GOOGLE_API_KEY), GOOGLE_BASE_URL, OLLAMA_HOST.
  * Env is read once at creation. A missing key surfaces as provider_auth_missing at call time.
  */
 export function createProviderRegistry(env: Record<string, string | undefined> = process.env, opts: RegistryOptions = {}): ProviderRegistry {
@@ -17,6 +17,8 @@ export function createProviderRegistry(env: Record<string, string | undefined> =
   const add = (p: LlmProvider) => map.set(p.id, p);
   add(createAnthropicProvider({ apiKey: env.ANTHROPIC_API_KEY || undefined, baseUrl: env.ANTHROPIC_BASE_URL || undefined, fetch: opts.fetch }));
   add(createOpenAiProvider({ apiKey: env.OPENAI_API_KEY || undefined, baseUrl: env.OPENAI_BASE_URL || undefined, fetch: opts.fetch }));
+  // NVIDIA Build: OpenAI-compatible protocol, but a distinct provider id/identity (NOT OpenAI).
+  add(createOpenAiProvider({ id: "nvidia", keyEnvName: "NVIDIA_API_KEY", apiKey: env.NVIDIA_API_KEY || undefined, baseUrl: env.NVIDIA_BASE_URL || "https://integrate.api.nvidia.com/v1", fetch: opts.fetch }));
   add(createGoogleProvider({ apiKey: env.GEMINI_API_KEY || env.GOOGLE_API_KEY || undefined, baseUrl: env.GOOGLE_BASE_URL || undefined, fetch: opts.fetch }));
   add(createOllamaProvider({ host: env.OLLAMA_HOST || undefined, fetch: opts.fetch, numCtx: env.OLLAMA_NUM_CTX ? Number(env.OLLAMA_NUM_CTX) : undefined }));
   for (const p of opts.extra ?? []) add(p);

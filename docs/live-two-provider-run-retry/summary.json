@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-12T13:56:48.808Z",
+  "primary": {
+    "provider": "google",
+    "model": "gemma-4-26b-a4b-it"
+  },
+  "reviewer": {
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "summary": [
+    {
+      "scenario": "lossy",
+      "expected": "fail",
+      "state": "failed",
+      "overall": null,
+      "error": {
+        "code": "provider_unavailable",
+        "stage": "primary_evaluating",
+        "message": "google: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede",
+        "retryable": true
+      },
+      "wallMs": 4807
+    },
+    {
+      "scenario": "insufficient",
+      "expected": "insufficient_evidence",
+      "state": "failed",
+      "overall": null,
+      "error": {
+        "code": "provider_unavailable",
+        "stage": "primary_evaluating",
+        "message": "google: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+        "retryable": true
+      },
+      "wallMs": 2902
+    }
+  ]
+}
