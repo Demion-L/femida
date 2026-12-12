@@ -15,6 +15,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   review_already_done: 409,
   cleanup_failed: 500,
   rate_limited: 429,
+  idempotency_conflict: 409,
   internal: 500,
 };
 

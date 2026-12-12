@@ -61,6 +61,16 @@ describe("run orchestration", () => {
     expect(f.calls.review).toBe(2);
   });
 
+  it("reusing an idempotency key with a different run config is a conflict, not a silent replay", async () => {
+    const f = fakes(); const app = mkApp(f);
+    const p = app.createPackage(pkgInput());
+    const a = { primary: { provider: "fake", model: "m1" }, reviewer: { provider: "fake", model: "m2" } };
+    const first = app.startRun(p.packageId, { idempotencyKey: "kc", config: a });
+    expect(app.startRun(p.packageId, { idempotencyKey: "kc", config: a }).runId).toBe(first.runId);
+    expect(() => app.startRun(p.packageId, { idempotencyKey: "kc", config: { ...a, reviewer: { provider: "fake", model: "m3" } } })).toThrow(/different run config/);
+    await app.waitForRun(first.runId);
+  });
+
   it("DB rejects a second review row for a run", async () => {
     const dir = mkdtempSync(join(tmpdir(), "femida-")); const path = join(dir, "d.sqlite");
     const app = mkApp(fakes(), path);

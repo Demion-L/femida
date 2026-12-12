@@ -61,7 +61,13 @@ export function createApp(opts: CreateAppOptions): CoreApp {
       const key = o?.idempotencyKey;
       if (key !== undefined) {
         const existing = store.findRunByKey(packageId, key);
-        if (existing) return store.getRun(existing)!;
+        if (existing) {
+          const prev = store.getRun(existing)!;
+          if (o?.config !== undefined && JSON.stringify(o.config) !== JSON.stringify(prev.config)) {
+            throw new FemidaError("idempotency_conflict", `Idempotency key already used for run ${existing} with a different run config`);
+          }
+          return prev;
+        }
       }
       const config = o?.config ?? opts.defaultConfig;
       const runId = store.createRun(pkg, config, key);

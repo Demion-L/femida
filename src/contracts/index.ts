@@ -271,7 +271,7 @@ export type RunState = z.infer<typeof RunStateSchema>;
 
 export const ERROR_CODES = [
   "package_invalid", "environment_unavailable", "verifier_failed", "provider_unavailable", "provider_auth_missing",
-  "model_output_invalid", "reviewer_not_independent", "review_already_done", "cleanup_failed", "rate_limited", "internal",
+  "model_output_invalid", "reviewer_not_independent", "review_already_done", "cleanup_failed", "rate_limited", "idempotency_conflict", "internal",
 ] as const;
 export const ErrorCodeSchema = z.enum(ERROR_CODES);
 export const RunErrorSchema = z.object({
