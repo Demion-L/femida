@@ -142,12 +142,32 @@ function resultActions(run, container) {
     try { const r = await api("POST", `/api/packages/${encodeURIComponent(run.packageId)}/runs`, {}, { "Idempotency-Key": crypto.randomUUID() }); location.hash = `#/runs/${encodeURIComponent(r.runId)}`; }
     catch (e) { container.prepend(errorBox("Could not start a new run", [e.message])); rerun.disabled = false; rerun.textContent = "Run again"; }
   });
-  const kids = [];
-  if (run.report) kids.push(
-    h("button", { type: "button", onclick: () => dl(`${base}/report.md`, `femida-report-${run.runId}.md`) }, "Download report (Markdown)"),
-    h("button", { type: "button", onclick: () => dl(`${base}/report.json`, `femida-report-${run.runId}.json`) }, "Download JSON"));
-  kids.push(rerun, h("a", { class: "btn", href: "#/demo" }, "Choose another scenario"), h("a", { class: "btn", href: "#/" }, "Start screen"));
+  const kids = [rerun, h("a", { class: "btn", href: "#/demo" }, "Choose another scenario"), h("a", { class: "btn", href: "#/" }, "Start screen")];
+  if (run.report) kids.push(downloadMenu(`${base}/report`, run.runId, dl));
   return h("div", { class: "btns result-actions", role: "group", "aria-label": "Next steps" }, kids);
+}
+
+/** One quiet "Download report" button with a two-item menu. Keyboard: Enter/Space/ArrowDown open, arrows move, Escape closes and returns focus. */
+function downloadMenu(basePath, runId, dl) {
+  const wrap = h("div", { class: "menu-wrap" });
+  const trigger = h("button", { type: "button", class: "quiet", "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": `dl-menu-${runId}` }, "Download report ▾");
+  const items = [["Readable report (.md)", "md"], ["Structured report (.json)", "json"]].map(([label, ext]) =>
+    h("button", { type: "button", role: "menuitem", tabindex: "-1", onclick: () => { close(true); dl(`${basePath}.${ext}`, `femida-report-${runId}.${ext}`); } }, label));
+  const menu = h("div", { class: "menu", role: "menu", id: `dl-menu-${runId}`, "aria-label": "Download report", hidden: true }, items);
+  const onDoc = (e) => { if (!wrap.contains(e.target)) close(false); };
+  function open() { menu.hidden = false; trigger.setAttribute("aria-expanded", "true"); items[0].focus(); document.addEventListener("click", onDoc); }
+  function close(refocus) { menu.hidden = true; trigger.setAttribute("aria-expanded", "false"); document.removeEventListener("click", onDoc); if (refocus) trigger.focus(); }
+  trigger.addEventListener("click", () => (menu.hidden ? open() : close(false)));
+  trigger.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" && menu.hidden) { e.preventDefault(); open(); } });
+  menu.addEventListener("keydown", (e) => {
+    const k = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); close(true); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+    else if (e.key === "Tab") close(false);
+  });
+  wrap.append(trigger, menu);
+  return wrap;
 }
 
 function progressPanel(run) {

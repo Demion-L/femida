@@ -141,3 +141,13 @@ textarea.code { width: 100%; }
 .all-details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem 1rem; }
 .all-details > summary { padding: .4rem 0; }
 main:focus, main:focus-visible { outline: none; }
+
+/* ── download menu (quiet, secondary) ── */
+.menu-wrap { position: relative; margin-left: auto; }
+button.quiet { background: transparent; border-color: transparent; color: var(--muted); font-size: .92rem; }
+button.quiet:hover, button.quiet[aria-expanded="true"] { color: var(--text); border-color: var(--border); background: var(--surface); }
+.menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 4; min-width: 15rem; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 6px 18px rgba(0, 0, 0, .3); padding: .25rem; }
+.menu[hidden] { display: none; }
+.menu button { justify-content: flex-start; border: 0; background: transparent; width: 100%; }
+.menu button:hover, .menu button:focus-visible { background: var(--info-bg); }
+@media (max-width: 600px) { .menu-wrap { margin-left: 0; } .menu { left: 0; right: auto; max-width: calc(100vw - 2rem); } }

@@ -14,7 +14,7 @@ pnpm demo                      # http://127.0.0.1:8787   (UI + API, fresh databa
 (Verified command: `FEMIDA_PORT=<free port> pnpm demo`, opened in a real browser; this checkout's first demo start also exposed and fixed a missing `data/` directory.)
 
 ## 2. Live route in the browser (about 6 minutes)
-Same steps for each scenario: **Run demo → click the scenario → watch the progress → read the verdict and key facts → open *Details* and click an evidence link → Download report.** The package is created and the run started for you (both stay in *Packages* and *Run history*). Other entry points: **Import JSON** (file or pasted text → *Check package* → *Run evaluation*) and **Advanced setup** (the full manual editor, including the other sample variants).
+Same steps for each scenario: **Run demo → click the scenario → watch the progress → read the verdict and key facts → open *Details* and click an evidence link → Download report (menu: .md or .json).** The package is created and the run started for you (both stay in *Packages* and *Run history*). Other entry points: **Import JSON** (file or pasted text → *Check package* → *Run evaluation*) and **Advanced setup** (the full manual editor, including the other sample variants).
 
 | # | Scenario (sample) | Say | What to point at | Expected |
 |---|---|---|---|---|
