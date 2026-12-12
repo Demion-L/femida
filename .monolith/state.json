@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 3,
+  "revision": 0,
+  "strategic": {
+    "systems": {}
+  },
+  "tactical": {
+    "missions": {},
+    "checkpoints": {}
+  }
+}
