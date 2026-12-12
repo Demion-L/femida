@@ -157,3 +157,16 @@ describe("google provider (stubbed server; not a live call)", () => {
     await expect(p.complete(args)).rejects.toMatchObject({ code: "provider_unavailable", retryable: false });
   });
 });
+
+describe("nvidia provider (stubbed; OpenAI-compatible protocol, distinct provider identity)", () => {
+  it("uses its own id, key and base URL; identity is nvidia, not openai", async () => {
+    const m = await mock(() => ({ body: { model: "private/nvidia/x", choices: [{ message: { content: "{}" } }], usage: { prompt_tokens: 1, completion_tokens: 1 } } }));
+    const reg = createProviderRegistry({ NVIDIA_API_KEY: "nv-key-123456", NVIDIA_BASE_URL: m.url + "/v1", OPENAI_API_KEY: "other" });
+    const p = reg.get("nvidia");
+    expect(p.id).toBe("nvidia");
+    await p.complete({ ...args, model: "nvidia/x" });
+    expect(m.seen[0]!.headers.authorization).toBe("Bearer nv-key-123456");
+    expect((await p.identify("nvidia/x")).provider).toBe("nvidia");
+    await expect(createProviderRegistry({ OPENAI_API_KEY: "o" }).get("nvidia").complete(args)).rejects.toThrow(/NVIDIA_API_KEY/);
+  });
+});
