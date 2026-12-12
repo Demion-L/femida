@@ -20,7 +20,7 @@ async function request(method, path, body, headers = {}) {
   if (body !== undefined) { init.headers["content-type"] = "application/json"; init.body = JSON.stringify(body); }
   let res;
   try { res = await fetch(path, init); }
-  catch (e) { throw new ApiError(0, "network", "Нет связи с сервером FEMIDA"); }
+  catch (e) { throw new ApiError(0, "network", "Cannot reach the FEMIDA server"); }
   if (res.status === 401 && authHandler) {
     await authHandler();
     return request(method, path, body, headers);

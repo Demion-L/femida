@@ -50,7 +50,7 @@ export function table(headers, rows, caption) {
   const t = h("table", null, caption ? h("caption", null, caption) : null,
     h("thead", null, h("tr", null, headers.map((x) => h("th", { scope: "col" }, x)))),
     h("tbody", null, rows.map((r) => h("tr", null, r.map((c) => h("td", null, c))))));
-  return h("div", { class: "table-wrap", role: "region", tabindex: "0", "aria-label": caption || "Таблица" }, t);
+  return h("div", { class: "table-wrap", role: "region", tabindex: "0", "aria-label": caption || "Table" }, t);
 }
 
 export function jsonBlock(value) {

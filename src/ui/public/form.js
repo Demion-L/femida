@@ -2,8 +2,8 @@ import { h, clear, errorBox, announce } from "./dom.js";
 import { api, meta, ApiError } from "./api.js";
 
 const LABELS = {
-  agent_report: "Отчёт самого агента", human: "Человек", third_party: "Третья сторона", tool_output: "Вывод инструмента", unspecified: "Не указано",
-  source_data: "Исходные данные", cleaned_result: "Очищенный результат", aggregates: "Агрегаты", rejected_report: "Отчёт об отклонённых строках", other: "Другое",
+  agent_report: "The agent's own report", human: "Human", third_party: "Third party", tool_output: "Tool output", unspecified: "Unspecified",
+  source_data: "Source data", cleaned_result: "Cleaned result", aggregates: "Aggregates", rejected_report: "Report of rejected rows", other: "Other",
 };
 
 let seq = 0;
@@ -43,7 +43,7 @@ function listSection(title, hint, addLabel, makeRow, initial) {
 
 function rowShell(title, container, body) {
   const row = h("div", { class: "row" });
-  const remove = h("button", { type: "button", class: "danger", "aria-label": `Удалить: ${title}`, onclick: () => { row.remove(); announce("Элемент удалён"); } }, "Удалить");
+  const remove = h("button", { type: "button", class: "danger", "aria-label": `Remove: ${title}`, onclick: () => { row.remove(); announce("Item removed"); } }, "Remove");
   row.append(h("div", { class: "row-head" }, h("span", null, title), remove), body);
   return row;
 }
@@ -57,118 +57,118 @@ export async function renderForm(main, params) {
   const reviseId = params.get("revise");
   const checkIds = m.checkIds, categories = m.categories;
 
-  main.append(h("h1", null, reviseId ? "Новая ревизия пакета" : "Новая оценка"));
+  main.append(h("h1", null, reviseId ? "New package revision" : "New evaluation"));
   const errorSlot = h("div", { "aria-live": "assertive" });
   const form = h("form", { novalidate: true, "aria-describedby": "form-intro" });
-  main.append(h("p", { id: "form-intro", class: "hint" }, "Опишите задачу, критерии и материалы. FEMIDA независимо проверяет результат и не выполняет присланный код."), errorSlot, form);
+  main.append(h("p", { id: "form-intro", class: "hint" }, "Describe the task, criteria and materials. FEMIDA verifies the result independently and does not execute submitted code."), errorSlot, form);
 
   // ── basics ──
   const task = area("task"), expected = area("expectedOutcome"), subject = area("subject");
-  const mode = select("mode", [["post_execution", "post_execution — оценка фактического результата"], ["pre_execution", "pre_execution — оценка плана до выполнения"]]);
+  const mode = select("mode", [["post_execution", "post_execution — evaluate the actual result"], ["pre_execution", "pre_execution — evaluate the plan before execution"]]);
   const modeHint = h("p", { class: "hint" }, "");
-  const syncMode = () => { modeHint.textContent = mode.value === "pre_execution" ? "До выполнения нельзя подтвердить результат: критерий категории Verified Outcome не может получить pass." : "Результат уже получен; верификатор FEMIDA может его проверить независимо."; };
+  const syncMode = () => { modeHint.textContent = mode.value === "pre_execution" ? "The result cannot be confirmed before execution: a Verified Outcome criterion cannot get pass." : "The result already exists; the FEMIDA verifier can check it independently."; };
   mode.addEventListener("change", syncMode); syncMode();
-  form.append(h("fieldset", null, h("legend", null, "Основное"),
-    field("Задача", task), field("Ожидаемый результат", expected),
-    field("Режим оценки", mode, null), modeHint,
-    field("Предмет оценки (план или описание фактического результата)", subject)));
+  form.append(h("fieldset", null, h("legend", null, "Basics"),
+    field("Task", task), field("Expected outcome", expected),
+    field("Evaluation mode", mode, null), modeHint,
+    field("Subject of evaluation (the plan or a description of the actual result)", subject)));
 
   // ── criteria ──
-  const criteria = listSection("Критерии", "Применимость критерия определяет человек. Если критерий неприменим, укажите причину.", "Добавить критерий", (c, container) => {
+  const criteria = listSection("Criteria", "Applicability of a criterion is decided by a human. If a criterion is not applicable, give a reason.", "Add criterion", (c, container) => {
     c = c || { id: `c${container.children.length + 1}`, title: "", description: "", category: categories[0], mandatory: true, applicable: true, linkedChecks: [] };
     const reason = textInput("notApplicableReason", c.notApplicableReason);
-    const reasonField = field("Причина неприменимости (обязательна)", reason);
-    const appl = checkbox("applicable", "Применим", c.applicable);
+    const reasonField = field("Reason not applicable (required)", reason);
+    const appl = checkbox("applicable", "Applicable", c.applicable);
     const sync = () => { reasonField.hidden = val(appl, "applicable").checked; };
     val(appl, "applicable").addEventListener("change", sync);
-    const links = h("div", { role: "group", "aria-label": "Связанные проверки верификатора" },
+    const links = h("div", { role: "group", "aria-label": "Linked verifier checks" },
       checkIds.map((id) => { const cb = checkbox(`link:${id}`, id, (c.linkedChecks || []).includes(id)); return cb; }));
     const body = h("div", null,
-      h("div", { class: "grid" }, field("Идентификатор", textInput("id", c.id)), field("Заголовок", textInput("title", c.title)),
-        field("Категория", select("category", categories.map((x) => [x, x]), c.category))),
-      field("Описание", area("description", c.description)),
-      h("div", { class: "grid" }, checkbox("mandatory", "Обязательный (влияет на итоговый вердикт)", c.mandatory), appl), reasonField,
-      h("div", { class: "field" }, h("span", { class: "lbl" }, "Связанные проверки FEMIDA (необязательно)"), links));
-    const row = rowShell(c.title || "Критерий", container, body);
+      h("div", { class: "grid" }, field("Identifier", textInput("id", c.id)), field("Title", textInput("title", c.title)),
+        field("Category", select("category", categories.map((x) => [x, x]), c.category))),
+      field("Description", area("description", c.description)),
+      h("div", { class: "grid" }, checkbox("mandatory", "Mandatory (affects the final verdict)", c.mandatory), appl), reasonField,
+      h("div", { class: "field" }, h("span", { class: "lbl" }, "Linked FEMIDA checks (optional)"), links));
+    const row = rowShell(c.title || "Criterion", container, body);
     sync();
     return row;
   }, [undefined]);
   form.append(criteria.fs);
 
   // ── artifacts ──
-  const artifacts = listSection("Артефакты", "Файлы читаются в браузере как текст (UTF-8) и отправляются в составе пакета. Максимум 5 МиБ на артефакт.", "Добавить артефакт", (a, container) => {
+  const artifacts = listSection("Artifacts", "Files are read in the browser as text (UTF-8) and sent as part of the package. Maximum 5 MiB per artifact.", "Add artifact", (a, container) => {
     a = a || { id: `a${container.children.length + 1}`, name: "", role: "source_data", format: "csv", content: "" };
     const content = area("content", a.content, "code");
-    const fileInput = h("input", { type: "file", "aria-label": "Загрузить файл с содержимым артефакта" });
+    const fileInput = h("input", { type: "file", "aria-label": "Upload a file with the artifact content" });
     fileInput.addEventListener("change", async () => {
       const f = fileInput.files?.[0];
       if (!f) return;
-      if (f.size > 5 * 1024 * 1024) { alert("Файл больше 5 МиБ"); return; }
+      if (f.size > 5 * 1024 * 1024) { alert("File is larger than 5 MiB"); return; }
       content.value = await f.text();
       const row = fileInput.closest(".row");
       if (!text(row, "name")) val(row, "name").value = f.name;
       const ext = f.name.split(".").pop().toLowerCase();
       if (["csv", "json"].includes(ext)) val(row, "format").value = ext;
-      announce(`Файл ${f.name} загружен`);
+      announce(`File ${f.name} uploaded`);
     });
-    return rowShell(a.name || "Артефакт", container, h("div", null,
-      h("div", { class: "grid" }, field("Идентификатор", textInput("id", a.id)), field("Имя", textInput("name", a.name)),
-        field("Роль", select("role", Object.keys(LABELS).filter((k) => m.artifactRoles.includes(k)).map((k) => [k, `${LABELS[k]} (${k})`]), a.role)),
-        field("Формат", select("format", [["csv", "csv"], ["json", "json"], ["text", "text"]], a.format))),
-      h("div", { class: "field" }, h("span", { class: "lbl" }, "Файл"), fileInput),
-      field("Содержимое (вставьте или загрузите файл)", content)));
+    return rowShell(a.name || "Artifact", container, h("div", null,
+      h("div", { class: "grid" }, field("Identifier", textInput("id", a.id)), field("Name", textInput("name", a.name)),
+        field("Role", select("role", Object.keys(LABELS).filter((k) => m.artifactRoles.includes(k)).map((k) => [k, `${LABELS[k]} (${k})`]), a.role)),
+        field("Format", select("format", [["csv", "csv"], ["json", "json"], ["text", "text"]], a.format))),
+      h("div", { class: "field" }, h("span", { class: "lbl" }, "File"), fileInput),
+      field("Content (paste or upload a file)", content)));
   }, []);
   form.append(artifacts.fs);
 
   // ── claims ──
-  const claims = listSection("Утверждения (claims)", "То, что заявил агент. Это не доказательства.", "Добавить утверждение", (c, container) => {
+  const claims = listSection("Claims", "What the agent claimed. These are not evidence.", "Add claim", (c, container) => {
     c = c || { id: `cl${container.children.length + 1}`, text: "", evidenceRefs: [] };
     return rowShell(c.id, container, h("div", null,
-      h("div", { class: "grid" }, field("Идентификатор", textInput("id", c.id)),
-        field("Ссылки на свидетельства (id через запятую)", textInput("evidenceRefs", (c.evidenceRefs || []).join(", ")))),
-      field("Текст", area("text", c.text))));
+      h("div", { class: "grid" }, field("Identifier", textInput("id", c.id)),
+        field("Evidence references (ids, comma-separated)", textInput("evidenceRefs", (c.evidenceRefs || []).join(", ")))),
+      field("Text", area("text", c.text))));
   }, []);
   form.append(claims.fs);
 
   // ── evidence ──
-  const evidence = listSection("Свидетельства (evidence)", "«Заявленное происхождение» — это лишь ваше утверждение. Оно НЕ доказывает независимость: FEMIDA считает такое свидетельство неподтверждённым. Подтверждённым считается только вывод верификатора FEMIDA.", "Добавить свидетельство", (e, container) => {
+  const evidence = listSection("Evidence", "\"Claimed origin\" is only your own statement. It does NOT prove independence: FEMIDA treats such evidence as unconfirmed. Only the output of the FEMIDA verifier counts as confirmed.", "Add evidence", (e, container) => {
     e = e || { id: `ev${container.children.length + 1}`, description: "", claimedOrigin: "unspecified" };
     return rowShell(e.id, container, h("div", null,
-      h("div", { class: "grid" }, field("Идентификатор", textInput("id", e.id)),
-        field("Заявленное происхождение (не доказывает независимость)", select("claimedOrigin", m.claimedOrigins.map((k) => [k, `${LABELS[k]} (${k})`]), e.claimedOrigin)),
-        field("Артефакт (id, необязательно)", textInput("artifactId", e.artifactId))),
-      field("Описание", area("description", e.description)),
-      field("Содержимое (необязательно)", area("content", e.content, "code"))));
+      h("div", { class: "grid" }, field("Identifier", textInput("id", e.id)),
+        field("Claimed origin (does not prove independence)", select("claimedOrigin", m.claimedOrigins.map((k) => [k, `${LABELS[k]} (${k})`]), e.claimedOrigin)),
+        field("Artifact (id, optional)", textInput("artifactId", e.artifactId))),
+      field("Description", area("description", e.description)),
+      field("Content (optional)", area("content", e.content, "code"))));
   }, []);
   form.append(evidence.fs);
 
   // ── limitations ──
   const limits = area("limitations");
-  form.append(h("fieldset", null, h("legend", null, "Ограничения"), field("Известные ограничения (по одному в строке)", limits)));
+  form.append(h("fieldset", null, h("legend", null, "Limitations"), field("Known limitations (one per line)", limits)));
 
   // ── verification ──
-  const vOn = checkbox("vOn", "Запустить независимый верификатор FEMIDA (сценарий orders_cleanup_v1)", false);
+  const vOn = checkbox("vOn", "Run the independent FEMIDA verifier (scenario orders_cleanup_v1)", false);
   const vBody = h("div", { hidden: true },
     h("div", { class: "grid" },
-      field("Артефакт исходных данных (id)", textInput("sourceArtifactId")),
-      field("Артефакт очищенного результата (id)", textInput("cleanedArtifactId")),
-      field("Артефакт агрегатов (id, необязательно)", textInput("aggregatesArtifactId")),
-      field("Артефакт отчёта об отклонённых (id, необязательно)", textInput("rejectedArtifactId"))),
-    field("Окружение выполнения", select("environment", [["local", "local — локальный процесс"], ["sandcovery", "sandcovery — изолированное окружение"]], "local")),
-    h("p", { class: "notice warn" }, "Честное предупреждение: окружение local — это доверенная логика FEMIDA в дочернем процессе, а НЕ песочница. Код из пакета не исполняется ни в одном режиме. Если sandcovery недоступно, запуск завершится ошибкой, а не переключится на local."));
+      field("Source data artifact (id)", textInput("sourceArtifactId")),
+      field("Cleaned result artifact (id)", textInput("cleanedArtifactId")),
+      field("Aggregates artifact (id, optional)", textInput("aggregatesArtifactId")),
+      field("Rejected-rows report artifact (id, optional)", textInput("rejectedArtifactId"))),
+    field("Execution environment", select("environment", [["local", "local — local process"], ["sandcovery", "sandcovery — isolated environment"]], "local")),
+    h("p", { class: "notice warn" }, "Honest warning: the local environment is trusted FEMIDA logic in a child process, NOT a sandbox. Code from the package is not executed in any mode. If sandcovery is unavailable, the run ends with an error and does not switch to local."));
   val(vOn, "vOn").addEventListener("change", () => { vBody.hidden = !val(vOn, "vOn").checked; });
-  form.append(h("fieldset", null, h("legend", null, "Запрос верификации"), vOn, vBody));
+  form.append(h("fieldset", null, h("legend", null, "Verification request"), vOn, vBody));
 
   // ── actions ──
   const status = h("span", { class: "hint", role: "status" });
-  const submit = h("button", { type: "submit", class: "primary" }, reviseId ? "Сохранить ревизию" : "Сохранить пакет");
-  const sampleSel = select("sample", [["correct","Образец: корректный результат"],["lossy","Дефект: потеряны заказы"],["dup_kept","Дефект: дубликаты оставлены"],["id_collapsed","Дефект: записи с одним ID схлопнуты"],["bad_totals","Дефект: неверные итоги"],["unreported_rejects","Дефект: отклонённые не отражены"],["invented","Дефект: добавлены записи"],["insufficient","Недостаточно: нет артефактов"],["plan","Оценка плана (pre_execution)"]], "correct");
-  sampleSel.setAttribute("aria-label", "Вариант образца");
-  const importInput = h("input", { type: "file", accept: "application/json,.json", "aria-label": "Импорт пакета из JSON", hidden: true });
+  const submit = h("button", { type: "submit", class: "primary" }, reviseId ? "Save revision" : "Save package");
+  const sampleSel = select("sample", [["correct","Sample: correct result"],["lossy","Defect: orders lost"],["dup_kept","Defect: duplicates kept"],["id_collapsed","Defect: records with the same ID collapsed"],["bad_totals","Defect: wrong totals"],["unreported_rejects","Defect: rejected rows not reported"],["invented","Defect: records invented"],["insufficient","Insufficient: no artifacts"],["plan","Plan evaluation (pre_execution)"]], "correct");
+  sampleSel.setAttribute("aria-label", "Sample variant");
+  const importInput = h("input", { type: "file", accept: "application/json,.json", "aria-label": "Import package from JSON", hidden: true });
   form.append(h("div", { class: "btns" }, submit,
-    sampleSel, h("button", { type: "button", id: "load-sample", onclick: loadSample }, "Загрузить образец"),
-    h("button", { type: "button", onclick: () => importInput.click() }, "Импорт JSON"), importInput,
-    h("button", { type: "button", onclick: exportJson }, "Экспорт JSON"), status));
+    sampleSel, h("button", { type: "button", id: "load-sample", onclick: loadSample }, "Load sample"),
+    h("button", { type: "button", onclick: () => importInput.click() }, "Import JSON"), importInput,
+    h("button", { type: "button", onclick: exportJson }, "Export JSON"), status));
 
   let previousPackageId = reviseId || undefined;
 
@@ -227,23 +227,23 @@ export async function renderForm(main, params) {
     const f = importInput.files?.[0];
     if (!f) return;
     clear(errorSlot);
-    try { fill(JSON.parse(await f.text())); status.textContent = `Импортировано: ${f.name}`; }
-    catch (e) { errorSlot.append(errorBox("Не удалось импортировать JSON", [String(e.message || e)])); }
+    try { fill(JSON.parse(await f.text())); status.textContent = `Imported: ${f.name}`; }
+    catch (e) { errorSlot.append(errorBox("Could not import JSON", [String(e.message || e)])); }
     importInput.value = "";
   });
 
   async function loadSample() {
     clear(errorSlot);
-    try { fill(await api("GET", `/api/samples/${encodeURIComponent(sampleSel.value)}`)); status.textContent = "Образец загружен"; }
+    try { fill(await api("GET", `/api/samples/${encodeURIComponent(sampleSel.value)}`)); status.textContent = "Sample loaded"; }
     catch (e) {
-      errorSlot.append(errorBox(e.status === 404 ? "Образцы недоступны на этом сервере" : "Не удалось загрузить образец", [e.message]));
+      errorSlot.append(errorBox(e.status === 404 ? "Samples are not available on this server" : "Could not load the sample", [e.message]));
     }
   }
 
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     clear(errorSlot);
-    submit.disabled = true; status.textContent = "Отправка…";
+    submit.disabled = true; status.textContent = "Submitting…";
     try {
       const body = collect();
       const stored = reviseId
@@ -251,8 +251,8 @@ export async function renderForm(main, params) {
         : await api("POST", "/api/packages", body);
       location.hash = `#/packages/${encodeURIComponent(stored.packageId)}`;
     } catch (e) {
-      const lines = e instanceof ApiError && e.problems.length ? e.problems.map((p) => `${p.path || "(пакет)"}: ${p.message}`) : [];
-      const box = errorBox(e instanceof ApiError && e.code === "package_invalid" ? "Пакет не прошёл проверку" : "Не удалось сохранить пакет", lines.length ? lines : [e.message]);
+      const lines = e instanceof ApiError && e.problems.length ? e.problems.map((p) => `${p.path || "(package)"}: ${p.message}`) : [];
+      const box = errorBox(e instanceof ApiError && e.code === "package_invalid" ? "The package failed validation" : "Could not save the package", lines.length ? lines : [e.message]);
       errorSlot.append(box);
       box.scrollIntoView({ block: "nearest" });
       status.textContent = "";
@@ -261,6 +261,6 @@ export async function renderForm(main, params) {
 
   if (reviseId) {
     try { const p = await api("GET", `/api/packages/${encodeURIComponent(reviseId)}`); fill(p.content); previousPackageId = reviseId; }
-    catch (e) { errorSlot.append(errorBox("Не удалось загрузить исходный пакет", [e.message])); }
+    catch (e) { errorSlot.append(errorBox("Could not load the source package", [e.message])); }
   }
 }

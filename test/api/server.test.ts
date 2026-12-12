@@ -79,7 +79,7 @@ describe("runs and reports", () => {
     const md = await srv.inject(`/api/runs/${run.runId}/report.md`);
     expect(md.headers["content-type"]).toContain("text/markdown");
     expect(md.headers["content-disposition"]).toContain("attachment");
-    expect(md.body).toContain("Итоговый вердикт");
+    expect(md.body).toContain("Final verdict");
     expect(md.body).toContain("agent log"); // evidence resolved via package
     const js = await srv.inject(`/api/runs/${run.runId}/report.json`);
     expect(js.headers["content-disposition"]).toContain(".json");

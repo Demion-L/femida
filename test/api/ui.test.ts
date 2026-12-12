@@ -28,9 +28,9 @@ describe("UI static assets", () => {
       expect(src, f).not.toMatch(/fetch\(["']https?:/);
     }
   });
-  it("index.html has lang=ru, viewport, skip link and no inline scripts", () => {
+  it("index.html has lang=en, viewport, skip link and no inline scripts", () => {
     const html = readFileSync(join(dir, "index.html"), "utf8");
-    expect(html).toContain('lang="ru"');
+    expect(html).toContain('lang="en"');
     expect(html).toContain("viewport");
     expect(html).toContain('class="skip-link"');
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);

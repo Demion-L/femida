@@ -43,7 +43,7 @@ describe("FemidaClient", () => {
     const done = await c.waitForRun(run.runId, { intervalMs: 5, timeoutMs: 5000 });
     expect(done.state).toBe("completed");
     expect((await c.getReport(run.runId)).overall).toBe("pass");
-    expect(await c.getReportMarkdown(run.runId)).toContain("Итоговый вердикт");
+    expect(await c.getReportMarkdown(run.runId)).toContain("Final verdict");
     expect((await c.listRuns()).length).toBeGreaterThan(0);
     expect((await c.listPackages()).length).toBeGreaterThan(0);
   });
@@ -69,7 +69,7 @@ describe("CLI exit codes", () => {
     expect(st.out).toContain("overall pass");
     const md = await cli(["report", runId]);
     expect(md.code).toBe(0);
-    expect(md.out).toContain("Итоговый вердикт");
+    expect(md.out).toContain("Final verdict");
     const js = await cli(["report", runId, "--format", "json"]);
     expect(JSON.parse(js.out).overall).toBe("pass");
     const l = await cli(["list"]);

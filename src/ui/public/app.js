@@ -16,10 +16,10 @@ onAuthRequired(() => {
     clear(dlg);
     const input = h("input", { type: "password", id: "auth-token", autocomplete: "off", required: true });
     const form = h("form", { method: "dialog" },
-      h("h2", { id: "auth-title" }, "Требуется токен доступа"),
-      h("p", { class: "hint" }, "Сервер защищён bearer-токеном. Токен хранится только в sessionStorage этой вкладки."),
-      h("div", { class: "field" }, h("label", { for: "auth-token" }, "API-токен"), input),
-      h("div", { class: "btns" }, h("button", { class: "primary", type: "submit" }, "Продолжить")));
+      h("h2", { id: "auth-title" }, "Access token required"),
+      h("p", { class: "hint" }, "The server is protected by a bearer token. The token is kept only in this tab's sessionStorage."),
+      h("div", { class: "field" }, h("label", { for: "auth-token" }, "API token"), input),
+      h("div", { class: "btns" }, h("button", { class: "primary", type: "submit" }, "Continue")));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       setToken(input.value.trim());
@@ -56,10 +56,10 @@ async function route() {
     }
     clear(main);
     try { cleanup = (await fn(m)) || null; }
-    catch (e) { main.append(h("div", { class: "alert error", role: "alert" }, `Ошибка: ${e && e.message ? e.message : e}`)); }
+    catch (e) { main.append(h("div", { class: "alert error", role: "alert" }, `Error: ${e && e.message ? e.message : e}`)); }
     break;
   }
-  if (!matched) { clear(main); main.append(h("h1", null, "Страница не найдена"), h("a", { href: "#/new" }, "На главную")); }
+  if (!matched) { clear(main); main.append(h("h1", null, "Page not found"), h("a", { href: "#/new" }, "Home")); }
   announce(document.querySelector("main h1")?.textContent || "");
   main.focus({ preventScroll: true });
 }
