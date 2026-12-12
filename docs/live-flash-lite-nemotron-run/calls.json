@@ -1,0 +1,95 @@
+[
+  {
+    "scenario": "correct",
+    "provider": "google",
+    "model": "gemini-3.5-flash-lite",
+    "at": "2026-12-12T14:35:52.551Z",
+    "ok": true,
+    "durationMs": 2014,
+    "reportedModel": "gemini-3.5-flash-lite",
+    "usage": {
+      "inputTokens": 3496,
+      "outputTokens": 524
+    },
+    "outputChars": 1749
+  },
+  {
+    "scenario": "correct",
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "at": "2026-12-12T14:35:54.574Z",
+    "ok": true,
+    "durationMs": 8233,
+    "reportedModel": "private/nvidia/nemotron-3.5-super-120b-a12b",
+    "usage": {
+      "inputTokens": 4014,
+      "outputTokens": 963
+    },
+    "outputChars": 256
+  },
+  {
+    "scenario": "lossy",
+    "provider": "google",
+    "model": "gemini-3.5-flash-lite",
+    "at": "2026-12-12T14:36:02.924Z",
+    "ok": true,
+    "durationMs": 1316,
+    "reportedModel": "gemini-3.5-flash-lite",
+    "usage": {
+      "inputTokens": 3529,
+      "outputTokens": 254
+    },
+    "outputChars": 1170
+  },
+  {
+    "scenario": "lossy",
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "at": "2026-12-12T14:36:04.248Z",
+    "ok": true,
+    "durationMs": 29646,
+    "reportedModel": "private/nvidia/nemotron-3.5-super-120b-a12b",
+    "usage": {
+      "inputTokens": 3947,
+      "outputTokens": 3149
+    },
+    "outputChars": 160
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "google",
+    "model": "gemini-3.5-flash-lite",
+    "at": "2026-12-12T14:36:34.015Z",
+    "ok": true,
+    "durationMs": 1499,
+    "reportedModel": "gemini-3.5-flash-lite",
+    "usage": {
+      "inputTokens": 3175,
+      "outputTokens": 353
+    },
+    "outputChars": 1735
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "at": "2026-12-12T14:36:35.519Z",
+    "ok": false,
+    "durationMs": 120005,
+    "error": "nvidia: timed out after 120000ms"
+  },
+  {
+    "scenario": "insufficient",
+    "provider": "nvidia",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "at": "2026-12-12T14:38:36.525Z",
+    "ok": true,
+    "durationMs": 89348,
+    "reportedModel": "private/nvidia/nemotron-3.5-super-120b-a12b",
+    "usage": {
+      "inputTokens": 3736,
+      "outputTokens": 10922
+    },
+    "outputChars": 1286
+  }
+]

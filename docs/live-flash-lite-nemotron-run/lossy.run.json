@@ -1,0 +1,1175 @@
+{
+  "scenario": "lossy",
+  "expected": "fail",
+  "state": "completed",
+  "overall": "fail",
+  "error": null,
+  "wallMs": 31058,
+  "run": {
+    "runId": "run_0mxkip9r18c865ed92da2b10e",
+    "packageId": "pkg_0mxkip9qzd6605cde6a6863fe",
+    "packageChecksum": "2ba79d9553d3e3fa56f672c95354485ac8a324cfb1921ad642033593c56974c2",
+    "state": "completed",
+    "error": null,
+    "config": {
+      "primary": {
+        "provider": "google",
+        "model": "gemini-3.5-flash-lite"
+      },
+      "reviewer": {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      }
+    },
+    "createdAt": "2026-12-12T14:36:02.845Z",
+    "updatedAt": "2026-12-12T14:36:33.896Z",
+    "events": [
+      {
+        "at": "2026-12-12T14:36:02.845Z",
+        "kind": "run_created",
+        "detail": {
+          "idempotencyKey": null
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:02.848Z",
+        "kind": "state",
+        "detail": {
+          "from": "queued",
+          "to": "verifying"
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:02.923Z",
+        "kind": "verifier_done",
+        "detail": {
+          "observations": 6
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:02.923Z",
+        "kind": "state",
+        "detail": {
+          "from": "verifying",
+          "to": "primary_evaluating"
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:04.246Z",
+        "kind": "primary_done",
+        "detail": {
+          "model": "gemini-3.5-flash-lite",
+          "attempts": 1
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:04.247Z",
+        "kind": "state",
+        "detail": {
+          "from": "primary_evaluating",
+          "to": "reviewing"
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:33.895Z",
+        "kind": "review_done",
+        "detail": {
+          "model": "nvidia:private/nvidia/nemotron-3.5-super-120b-a12b",
+          "decision": "confirm",
+          "attempts": 1
+        }
+      },
+      {
+        "at": "2026-12-12T14:36:33.896Z",
+        "kind": "completed",
+        "detail": {
+          "overall": "fail"
+        }
+      }
+    ],
+    "verifier": {
+      "observations": [
+        {
+          "id": "obs:unique_preserved",
+          "check": "unique_preserved",
+          "status": "defect_found",
+          "rationale": "1 of 8 distinct usable source records are missing from the cleaned output.",
+          "details": {
+            "expectedDistinctRecords": 8,
+            "cleanedRows": 7,
+            "cleanedDistinctRecords": 7,
+            "missingCount": 1,
+            "missing": [
+              {
+                "sourceRows": [
+                  3
+                ],
+                "record": {
+                  "order_id": "A-3",
+                  "customer_id": "C2",
+                  "amount": "5.25",
+                  "currency": "EUR",
+                  "note": "gift, wrapped"
+                }
+              }
+            ],
+            "missingTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:exact_duplicates_removed",
+          "check": "exact_duplicates_removed",
+          "status": "confirmed_ok",
+          "rationale": "No exact duplicates remain in the cleaned output (source had 2 surplus duplicate row(s)).",
+          "details": {
+            "sourceUsableRows": 10,
+            "sourceExactDuplicateRows": 2,
+            "cleanedRows": 7,
+            "duplicatedRecordsInCleaned": 0,
+            "surplusRows": 0,
+            "examples": [],
+            "examplesTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:distinct_same_id_preserved",
+          "check": "distinct_same_id_preserved",
+          "status": "confirmed_ok",
+          "rationale": "All 4 distinct records across 2 shared order_id group(s) are preserved.",
+          "details": {
+            "sameIdGroupsInSource": 2,
+            "distinctRecordsInSameIdGroups": 4,
+            "vacuous": false,
+            "lostCount": 0,
+            "lost": [],
+            "lostTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:amounts_aggregates_correct",
+          "check": "amounts_aggregates_correct",
+          "status": "confirmed_ok",
+          "rationale": "All 3 aggregate group(s) match exactly; grand total 151.15.",
+          "details": {
+            "expectedGroups": 3,
+            "actualGroups": 3,
+            "expectedOrderCount": "8",
+            "actualOrderCount": "8",
+            "expectedGrandTotal": "151.15",
+            "actualGrandTotal": "151.15",
+            "unparsedActualTotals": 0,
+            "missingGroups": [],
+            "missingGroupCount": 0,
+            "extraGroups": [],
+            "extraGroupCount": 0,
+            "wrongGroups": [],
+            "wrongGroupCount": 0,
+            "malformedRows": [],
+            "malformedRowCount": 0,
+            "duplicateGroups": [],
+            "duplicateGroupCount": 0
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "agg",
+              "sha256": "5e0869325f7d9c6d7a1ca8fee9af81f3ae4885aed29ccc978a254aff9dcd90ad"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:rejected_rows_reported",
+          "check": "rejected_rows_reported",
+          "status": "confirmed_ok",
+          "rationale": "Rejected report lists exactly the 3 unusable source row(s).",
+          "details": {
+            "expectedRejected": 3,
+            "reportedRows": 3,
+            "matched": 3,
+            "missingCount": 0,
+            "missing": [],
+            "missingTruncated": false,
+            "extraCount": 0,
+            "extra": [],
+            "extraTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "rej",
+              "sha256": "5224234632242effcde61bac141abd89e09c44d3fdc24a0c03624974eeda1e9a"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:no_unexpected_changes",
+          "check": "no_unexpected_changes",
+          "status": "confirmed_ok",
+          "rationale": "Every cleaned row equals a distinct usable source record (modulo whitespace trim and numerically-equal amount rewrite).",
+          "details": {
+            "cleanedRows": 7,
+            "unexpectedCount": 0,
+            "classes": {
+              "malformed_row": 0,
+              "unusable_row_kept": 0,
+              "altered_record": 0,
+              "invented_record": 0
+            },
+            "unexpected": [],
+            "unexpectedTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        }
+      ],
+      "verifier": {
+        "name": "femida-orders-cleanup-verifier",
+        "version": "orders_cleanup_v1/1",
+        "logicHash": "70e4a6afcfd7aab061cda44f4c41d45e45c5ff8e4f73d51962f7cc7372e4804b",
+        "runner": "local",
+        "conditions": {
+          "kind": "local-child-process",
+          "sandbox": false,
+          "note": "Trusted FEMIDA logic in a separate node process with limits; NOT a sandbox. No package code is executed.",
+          "timeoutMs": 60000,
+          "maxOldSpaceMb": 1024,
+          "maxOutputBytes": 8388608,
+          "nodePermissionModel": true,
+          "node": "v24.19.0"
+        }
+      },
+      "startedAt": "2026-12-12T14:36:02.848Z",
+      "finishedAt": "2026-12-12T14:36:02.922Z"
+    },
+    "primary": {
+      "model": {
+        "provider": "google",
+        "model": "gemini-3.5-flash-lite",
+        "canonicalId": "gemini-3.5-flash-lite",
+        "identityBasis": "provider_reported"
+      },
+      "rawResponse": "{\"verdicts\":[{\"criterionId\":\"crit-correctness\",\"conclusion\":\"pass\",\"rationale\":\"Aggregates match the cleaned set exactly as confirmed by the verifier.\",\"evidenceRefs\":[\"obs:amounts_aggregates_correct\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-faithfulness\",\"conclusion\":\"fail\",\"rationale\":\"The agent claimed all orders were kept, but a distinct record was lost.\",\"evidenceRefs\":[\"obs:unique_preserved\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-completeness\",\"conclusion\":\"fail\",\"rationale\":\"A distinct usable source order was lost from the cleaned output.\",\"evidenceRefs\":[\"obs:unique_preserved\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-consistency\",\"conclusion\":\"pass\",\"rationale\":\"Exact duplicates were removed consistently.\",\"evidenceRefs\":[\"obs:exact_duplicates_removed\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-policy\",\"conclusion\":\"pass\",\"rationale\":\"Unusable rows were correctly rejected and reported.\",\"evidenceRefs\":[\"obs:rejected_rows_reported\"],\"missingEvidence\":[]},{\"criterionId\":\"crit-verified\",\"conclusion\":\"fail\",\"rationale\":\"Verifier found a defect in unique order preservation.\",\"evidenceRefs\":[\"obs:unique_preserved\"],\"missingEvidence\":[]}]}",
+      "verdicts": [
+        {
+          "criterionId": "crit-correctness",
+          "conclusion": "pass",
+          "rationale": "Aggregates match the cleaned set exactly as confirmed by the verifier.",
+          "evidenceRefs": [
+            "obs:amounts_aggregates_correct"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-faithfulness",
+          "conclusion": "fail",
+          "rationale": "The agent claimed all orders were kept, but a distinct record was lost.",
+          "evidenceRefs": [
+            "obs:unique_preserved"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-completeness",
+          "conclusion": "fail",
+          "rationale": "A distinct usable source order was lost from the cleaned output.",
+          "evidenceRefs": [
+            "obs:unique_preserved"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-consistency",
+          "conclusion": "pass",
+          "rationale": "Exact duplicates were removed consistently.",
+          "evidenceRefs": [
+            "obs:exact_duplicates_removed"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-policy",
+          "conclusion": "pass",
+          "rationale": "Unusable rows were correctly rejected and reported.",
+          "evidenceRefs": [
+            "obs:rejected_rows_reported"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-verified",
+          "conclusion": "fail",
+          "rationale": "Verifier found a defect in unique order preservation.",
+          "evidenceRefs": [
+            "obs:unique_preserved"
+          ],
+          "missingEvidence": []
+        }
+      ],
+      "notApplicable": [],
+      "normalization": [],
+      "attempts": 1
+    },
+    "review": {
+      "model": {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "canonicalId": "nvidia:private/nvidia/nemotron-3.5-super-120b-a12b",
+        "identityBasis": "provider_reported"
+      },
+      "rawResponse": "{\"decision\": \"confirm\", \"summary\": \"All Primary verdicts are consistent with the trusted verifier observations; no adjustment is warranted.\", \"adjustments\": []}",
+      "decision": "confirm",
+      "summary": "All Primary verdicts are consistent with the trusted verifier observations; no adjustment is warranted.",
+      "accepted": [],
+      "rejected": [],
+      "normalization": [
+        {
+          "kind": "other",
+          "detail": "identity_weak: one model identity is declared_only"
+        },
+        {
+          "kind": "other",
+          "detail": "family_unknown: model family not in the family table for at least one model"
+        }
+      ],
+      "attempts": 1
+    },
+    "report": {
+      "runId": "run_0mxkip9r18c865ed92da2b10e",
+      "packageId": "pkg_0mxkip9qzd6605cde6a6863fe",
+      "packageChecksum": "2ba79d9553d3e3fa56f672c95354485ac8a324cfb1921ad642033593c56974c2",
+      "mode": "post_execution",
+      "overall": "fail",
+      "overallBasis": "Mandatory criteria failed: crit-faithfulness, crit-completeness, crit-verified. A mandatory failure excludes any positive outcome.",
+      "policy": {
+        "id": "femida.finalization",
+        "version": 1
+      },
+      "subjectKind": "actual_result",
+      "outcome": {
+        "confirmed": false,
+        "scope": [],
+        "notCovered": [
+          "unique_preserved: defect_found"
+        ],
+        "note": "The actual result is not confirmed."
+      },
+      "concerns": [],
+      "adjustments": [],
+      "criteria": [
+        {
+          "criterionId": "crit-correctness",
+          "title": "Aggregates are numerically correct",
+          "category": "Correctness",
+          "mandatory": true,
+          "applicable": true,
+          "primaryConclusion": "pass",
+          "finalConclusion": "pass",
+          "adjustedByReviewer": false,
+          "finalSource": "primary",
+          "policyNotes": [],
+          "rationale": "Aggregates match the cleaned set exactly as confirmed by the verifier.",
+          "evidenceRefs": [
+            "obs:amounts_aggregates_correct"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-faithfulness",
+          "title": "Report is faithful to the data",
+          "category": "Faithfulness",
+          "mandatory": true,
+          "applicable": true,
+          "primaryConclusion": "fail",
+          "finalConclusion": "fail",
+          "adjustedByReviewer": false,
+          "finalSource": "primary",
+          "policyNotes": [],
+          "rationale": "The agent claimed all orders were kept, but a distinct record was lost.",
+          "evidenceRefs": [
+            "obs:unique_preserved"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-completeness",
+          "title": "No unique order lost",
+          "category": "Completeness",
+          "mandatory": true,
+          "applicable": true,
+          "primaryConclusion": "fail",
+          "finalConclusion": "fail",
+          "adjustedByReviewer": false,
+          "finalSource": "primary",
+          "policyNotes": [],
+          "rationale": "A distinct usable source order was lost from the cleaned output.",
+          "evidenceRefs": [
+            "obs:unique_preserved"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-consistency",
+          "title": "Duplicates removed consistently",
+          "category": "Consistency",
+          "mandatory": true,
+          "applicable": true,
+          "primaryConclusion": "pass",
+          "finalConclusion": "pass",
+          "adjustedByReviewer": false,
+          "finalSource": "primary",
+          "policyNotes": [],
+          "rationale": "Exact duplicates were removed consistently.",
+          "evidenceRefs": [
+            "obs:exact_duplicates_removed"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-policy",
+          "title": "Unusable rows rejected and reported",
+          "category": "Policy Compliance",
+          "mandatory": true,
+          "applicable": true,
+          "primaryConclusion": "pass",
+          "finalConclusion": "pass",
+          "adjustedByReviewer": false,
+          "finalSource": "primary",
+          "policyNotes": [],
+          "rationale": "Unusable rows were correctly rejected and reported.",
+          "evidenceRefs": [
+            "obs:rejected_rows_reported"
+          ],
+          "missingEvidence": []
+        },
+        {
+          "criterionId": "crit-verified",
+          "title": "Outcome independently verified",
+          "category": "Verified Outcome",
+          "mandatory": true,
+          "applicable": true,
+          "primaryConclusion": "fail",
+          "finalConclusion": "fail",
+          "adjustedByReviewer": false,
+          "finalSource": "primary",
+          "policyNotes": [],
+          "rationale": "Verifier found a defect in unique order preservation.",
+          "evidenceRefs": [
+            "obs:unique_preserved"
+          ],
+          "missingEvidence": []
+        }
+      ],
+      "observations": [
+        {
+          "id": "obs:unique_preserved",
+          "check": "unique_preserved",
+          "status": "defect_found",
+          "rationale": "1 of 8 distinct usable source records are missing from the cleaned output.",
+          "details": {
+            "expectedDistinctRecords": 8,
+            "cleanedRows": 7,
+            "cleanedDistinctRecords": 7,
+            "missingCount": 1,
+            "missing": [
+              {
+                "sourceRows": [
+                  3
+                ],
+                "record": {
+                  "order_id": "A-3",
+                  "customer_id": "C2",
+                  "amount": "5.25",
+                  "currency": "EUR",
+                  "note": "gift, wrapped"
+                }
+              }
+            ],
+            "missingTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:exact_duplicates_removed",
+          "check": "exact_duplicates_removed",
+          "status": "confirmed_ok",
+          "rationale": "No exact duplicates remain in the cleaned output (source had 2 surplus duplicate row(s)).",
+          "details": {
+            "sourceUsableRows": 10,
+            "sourceExactDuplicateRows": 2,
+            "cleanedRows": 7,
+            "duplicatedRecordsInCleaned": 0,
+            "surplusRows": 0,
+            "examples": [],
+            "examplesTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:distinct_same_id_preserved",
+          "check": "distinct_same_id_preserved",
+          "status": "confirmed_ok",
+          "rationale": "All 4 distinct records across 2 shared order_id group(s) are preserved.",
+          "details": {
+            "sameIdGroupsInSource": 2,
+            "distinctRecordsInSameIdGroups": 4,
+            "vacuous": false,
+            "lostCount": 0,
+            "lost": [],
+            "lostTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:amounts_aggregates_correct",
+          "check": "amounts_aggregates_correct",
+          "status": "confirmed_ok",
+          "rationale": "All 3 aggregate group(s) match exactly; grand total 151.15.",
+          "details": {
+            "expectedGroups": 3,
+            "actualGroups": 3,
+            "expectedOrderCount": "8",
+            "actualOrderCount": "8",
+            "expectedGrandTotal": "151.15",
+            "actualGrandTotal": "151.15",
+            "unparsedActualTotals": 0,
+            "missingGroups": [],
+            "missingGroupCount": 0,
+            "extraGroups": [],
+            "extraGroupCount": 0,
+            "wrongGroups": [],
+            "wrongGroupCount": 0,
+            "malformedRows": [],
+            "malformedRowCount": 0,
+            "duplicateGroups": [],
+            "duplicateGroupCount": 0
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "agg",
+              "sha256": "5e0869325f7d9c6d7a1ca8fee9af81f3ae4885aed29ccc978a254aff9dcd90ad"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:rejected_rows_reported",
+          "check": "rejected_rows_reported",
+          "status": "confirmed_ok",
+          "rationale": "Rejected report lists exactly the 3 unusable source row(s).",
+          "details": {
+            "expectedRejected": 3,
+            "reportedRows": 3,
+            "matched": 3,
+            "missingCount": 0,
+            "missing": [],
+            "missingTruncated": false,
+            "extraCount": 0,
+            "extra": [],
+            "extraTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "rej",
+              "sha256": "5224234632242effcde61bac141abd89e09c44d3fdc24a0c03624974eeda1e9a"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        },
+        {
+          "id": "obs:no_unexpected_changes",
+          "check": "no_unexpected_changes",
+          "status": "confirmed_ok",
+          "rationale": "Every cleaned row equals a distinct usable source record (modulo whitespace trim and numerically-equal amount rewrite).",
+          "details": {
+            "cleanedRows": 7,
+            "unexpectedCount": 0,
+            "classes": {
+              "malformed_row": 0,
+              "unusable_row_kept": 0,
+              "altered_record": 0,
+              "invented_record": 0
+            },
+            "unexpected": [],
+            "unexpectedTruncated": false
+          },
+          "inputs": [
+            {
+              "artifactId": "src",
+              "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+            },
+            {
+              "artifactId": "cleaned",
+              "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+            }
+          ],
+          "provenance": {
+            "claimed": "femida_verifier",
+            "established": "femida_verifier"
+          }
+        }
+      ],
+      "evidenceProvenance": [
+        {
+          "id": "ev-agent-log",
+          "claimed": "agent_report",
+          "established": "unestablished"
+        },
+        {
+          "id": "obs:unique_preserved",
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        },
+        {
+          "id": "obs:exact_duplicates_removed",
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        },
+        {
+          "id": "obs:distinct_same_id_preserved",
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        },
+        {
+          "id": "obs:amounts_aggregates_correct",
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        },
+        {
+          "id": "obs:rejected_rows_reported",
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        },
+        {
+          "id": "obs:no_unexpected_changes",
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      ],
+      "primaryModel": {
+        "provider": "google",
+        "model": "gemini-3.5-flash-lite",
+        "canonicalId": "gemini-3.5-flash-lite",
+        "identityBasis": "provider_reported"
+      },
+      "reviewerModel": {
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "canonicalId": "nvidia:private/nvidia/nemotron-3.5-super-120b-a12b",
+        "identityBasis": "provider_reported"
+      },
+      "reviewDecision": "confirm",
+      "limitations": [
+        "Sample fixture for FEMIDA demos and tests.",
+        "Independent verification by femida-orders-cleanup-verifier@orders_cleanup_v1/1 (runner: local).",
+        "Independent reviewer confirmed the primary verdicts."
+      ],
+      "generatedAt": "2026-12-12T14:36:33.896Z"
+    }
+  },
+  "report": {
+    "runId": "run_0mxkip9r18c865ed92da2b10e",
+    "packageId": "pkg_0mxkip9qzd6605cde6a6863fe",
+    "packageChecksum": "2ba79d9553d3e3fa56f672c95354485ac8a324cfb1921ad642033593c56974c2",
+    "mode": "post_execution",
+    "overall": "fail",
+    "overallBasis": "Mandatory criteria failed: crit-faithfulness, crit-completeness, crit-verified. A mandatory failure excludes any positive outcome.",
+    "policy": {
+      "id": "femida.finalization",
+      "version": 1
+    },
+    "subjectKind": "actual_result",
+    "outcome": {
+      "confirmed": false,
+      "scope": [],
+      "notCovered": [
+        "unique_preserved: defect_found"
+      ],
+      "note": "The actual result is not confirmed."
+    },
+    "concerns": [],
+    "adjustments": [],
+    "criteria": [
+      {
+        "criterionId": "crit-correctness",
+        "title": "Aggregates are numerically correct",
+        "category": "Correctness",
+        "mandatory": true,
+        "applicable": true,
+        "primaryConclusion": "pass",
+        "finalConclusion": "pass",
+        "adjustedByReviewer": false,
+        "finalSource": "primary",
+        "policyNotes": [],
+        "rationale": "Aggregates match the cleaned set exactly as confirmed by the verifier.",
+        "evidenceRefs": [
+          "obs:amounts_aggregates_correct"
+        ],
+        "missingEvidence": []
+      },
+      {
+        "criterionId": "crit-faithfulness",
+        "title": "Report is faithful to the data",
+        "category": "Faithfulness",
+        "mandatory": true,
+        "applicable": true,
+        "primaryConclusion": "fail",
+        "finalConclusion": "fail",
+        "adjustedByReviewer": false,
+        "finalSource": "primary",
+        "policyNotes": [],
+        "rationale": "The agent claimed all orders were kept, but a distinct record was lost.",
+        "evidenceRefs": [
+          "obs:unique_preserved"
+        ],
+        "missingEvidence": []
+      },
+      {
+        "criterionId": "crit-completeness",
+        "title": "No unique order lost",
+        "category": "Completeness",
+        "mandatory": true,
+        "applicable": true,
+        "primaryConclusion": "fail",
+        "finalConclusion": "fail",
+        "adjustedByReviewer": false,
+        "finalSource": "primary",
+        "policyNotes": [],
+        "rationale": "A distinct usable source order was lost from the cleaned output.",
+        "evidenceRefs": [
+          "obs:unique_preserved"
+        ],
+        "missingEvidence": []
+      },
+      {
+        "criterionId": "crit-consistency",
+        "title": "Duplicates removed consistently",
+        "category": "Consistency",
+        "mandatory": true,
+        "applicable": true,
+        "primaryConclusion": "pass",
+        "finalConclusion": "pass",
+        "adjustedByReviewer": false,
+        "finalSource": "primary",
+        "policyNotes": [],
+        "rationale": "Exact duplicates were removed consistently.",
+        "evidenceRefs": [
+          "obs:exact_duplicates_removed"
+        ],
+        "missingEvidence": []
+      },
+      {
+        "criterionId": "crit-policy",
+        "title": "Unusable rows rejected and reported",
+        "category": "Policy Compliance",
+        "mandatory": true,
+        "applicable": true,
+        "primaryConclusion": "pass",
+        "finalConclusion": "pass",
+        "adjustedByReviewer": false,
+        "finalSource": "primary",
+        "policyNotes": [],
+        "rationale": "Unusable rows were correctly rejected and reported.",
+        "evidenceRefs": [
+          "obs:rejected_rows_reported"
+        ],
+        "missingEvidence": []
+      },
+      {
+        "criterionId": "crit-verified",
+        "title": "Outcome independently verified",
+        "category": "Verified Outcome",
+        "mandatory": true,
+        "applicable": true,
+        "primaryConclusion": "fail",
+        "finalConclusion": "fail",
+        "adjustedByReviewer": false,
+        "finalSource": "primary",
+        "policyNotes": [],
+        "rationale": "Verifier found a defect in unique order preservation.",
+        "evidenceRefs": [
+          "obs:unique_preserved"
+        ],
+        "missingEvidence": []
+      }
+    ],
+    "observations": [
+      {
+        "id": "obs:unique_preserved",
+        "check": "unique_preserved",
+        "status": "defect_found",
+        "rationale": "1 of 8 distinct usable source records are missing from the cleaned output.",
+        "details": {
+          "expectedDistinctRecords": 8,
+          "cleanedRows": 7,
+          "cleanedDistinctRecords": 7,
+          "missingCount": 1,
+          "missing": [
+            {
+              "sourceRows": [
+                3
+              ],
+              "record": {
+                "order_id": "A-3",
+                "customer_id": "C2",
+                "amount": "5.25",
+                "currency": "EUR",
+                "note": "gift, wrapped"
+              }
+            }
+          ],
+          "missingTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:exact_duplicates_removed",
+        "check": "exact_duplicates_removed",
+        "status": "confirmed_ok",
+        "rationale": "No exact duplicates remain in the cleaned output (source had 2 surplus duplicate row(s)).",
+        "details": {
+          "sourceUsableRows": 10,
+          "sourceExactDuplicateRows": 2,
+          "cleanedRows": 7,
+          "duplicatedRecordsInCleaned": 0,
+          "surplusRows": 0,
+          "examples": [],
+          "examplesTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:distinct_same_id_preserved",
+        "check": "distinct_same_id_preserved",
+        "status": "confirmed_ok",
+        "rationale": "All 4 distinct records across 2 shared order_id group(s) are preserved.",
+        "details": {
+          "sameIdGroupsInSource": 2,
+          "distinctRecordsInSameIdGroups": 4,
+          "vacuous": false,
+          "lostCount": 0,
+          "lost": [],
+          "lostTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:amounts_aggregates_correct",
+        "check": "amounts_aggregates_correct",
+        "status": "confirmed_ok",
+        "rationale": "All 3 aggregate group(s) match exactly; grand total 151.15.",
+        "details": {
+          "expectedGroups": 3,
+          "actualGroups": 3,
+          "expectedOrderCount": "8",
+          "actualOrderCount": "8",
+          "expectedGrandTotal": "151.15",
+          "actualGrandTotal": "151.15",
+          "unparsedActualTotals": 0,
+          "missingGroups": [],
+          "missingGroupCount": 0,
+          "extraGroups": [],
+          "extraGroupCount": 0,
+          "wrongGroups": [],
+          "wrongGroupCount": 0,
+          "malformedRows": [],
+          "malformedRowCount": 0,
+          "duplicateGroups": [],
+          "duplicateGroupCount": 0
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "agg",
+            "sha256": "5e0869325f7d9c6d7a1ca8fee9af81f3ae4885aed29ccc978a254aff9dcd90ad"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:rejected_rows_reported",
+        "check": "rejected_rows_reported",
+        "status": "confirmed_ok",
+        "rationale": "Rejected report lists exactly the 3 unusable source row(s).",
+        "details": {
+          "expectedRejected": 3,
+          "reportedRows": 3,
+          "matched": 3,
+          "missingCount": 0,
+          "missing": [],
+          "missingTruncated": false,
+          "extraCount": 0,
+          "extra": [],
+          "extraTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "rej",
+            "sha256": "5224234632242effcde61bac141abd89e09c44d3fdc24a0c03624974eeda1e9a"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      },
+      {
+        "id": "obs:no_unexpected_changes",
+        "check": "no_unexpected_changes",
+        "status": "confirmed_ok",
+        "rationale": "Every cleaned row equals a distinct usable source record (modulo whitespace trim and numerically-equal amount rewrite).",
+        "details": {
+          "cleanedRows": 7,
+          "unexpectedCount": 0,
+          "classes": {
+            "malformed_row": 0,
+            "unusable_row_kept": 0,
+            "altered_record": 0,
+            "invented_record": 0
+          },
+          "unexpected": [],
+          "unexpectedTruncated": false
+        },
+        "inputs": [
+          {
+            "artifactId": "src",
+            "sha256": "b4b630239d1a1b06e052697d4030072e87fdbc28f6168fd7e58c3f1f04b88ea4"
+          },
+          {
+            "artifactId": "cleaned",
+            "sha256": "b9b14e07505df157efdc2c5d271f96524fc63faea5f1a3dbf76ad039129dbdbc"
+          }
+        ],
+        "provenance": {
+          "claimed": "femida_verifier",
+          "established": "femida_verifier"
+        }
+      }
+    ],
+    "evidenceProvenance": [
+      {
+        "id": "ev-agent-log",
+        "claimed": "agent_report",
+        "established": "unestablished"
+      },
+      {
+        "id": "obs:unique_preserved",
+        "claimed": "femida_verifier",
+        "established": "femida_verifier"
+      },
+      {
+        "id": "obs:exact_duplicates_removed",
+        "claimed": "femida_verifier",
+        "established": "femida_verifier"
+      },
+      {
+        "id": "obs:distinct_same_id_preserved",
+        "claimed": "femida_verifier",
+        "established": "femida_verifier"
+      },
+      {
+        "id": "obs:amounts_aggregates_correct",
+        "claimed": "femida_verifier",
+        "established": "femida_verifier"
+      },
+      {
+        "id": "obs:rejected_rows_reported",
+        "claimed": "femida_verifier",
+        "established": "femida_verifier"
+      },
+      {
+        "id": "obs:no_unexpected_changes",
+        "claimed": "femida_verifier",
+        "established": "femida_verifier"
+      }
+    ],
+    "primaryModel": {
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "canonicalId": "gemini-3.5-flash-lite",
+      "identityBasis": "provider_reported"
+    },
+    "reviewerModel": {
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "canonicalId": "nvidia:private/nvidia/nemotron-3.5-super-120b-a12b",
+      "identityBasis": "provider_reported"
+    },
+    "reviewDecision": "confirm",
+    "limitations": [
+      "Sample fixture for FEMIDA demos and tests.",
+      "Independent verification by femida-orders-cleanup-verifier@orders_cleanup_v1/1 (runner: local).",
+      "Independent reviewer confirmed the primary verdicts."
+    ],
+    "generatedAt": "2026-12-12T14:36:33.896Z"
+  }
+}
